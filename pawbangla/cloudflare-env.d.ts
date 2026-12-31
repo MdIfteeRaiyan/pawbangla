@@ -7,6 +7,7 @@ declare namespace Cloudflare {
     PAWBANGLA_FIREBASE_AUTH_DOMAIN?: string;
     PAWBANGLA_FIREBASE_PROJECT_ID?: string;
     PAWBANGLA_FIREBASE_APP_ID?: string;
+    PAWBANGLA_ENABLE_PREVIEW_AUTH?: string;
     PAWBANGLA_D1_DATABASE_ID?: string;
     PAWBANGLA_D1_DATABASE_NAME?: string;
     PAWBANGLA_SUPABASE_URL?: string;

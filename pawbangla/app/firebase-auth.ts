@@ -69,6 +69,7 @@ export async function getAuthenticatedUser(): Promise<AuthenticatedUser | null> 
 
   // Keep ChatGPT-hosted previews compatible while the standalone Cloudflare
   // release uses Firebase-backed sessions.
+  if (env.PAWBANGLA_FIREBASE_PROJECT_ID || env.PAWBANGLA_ENABLE_PREVIEW_AUTH !== "true") return null;
   const userId = requestHeaders.get("oai-authenticated-user-id");
   const email = requestHeaders.get("oai-authenticated-user-email");
   if (!userId || !email) return null;

@@ -53,6 +53,8 @@ Add `PAWBANGLA_SUPABASE_SECRET_KEY` and `PAWBANGLA_RESEND_API_KEY` as **secrets*
 
 Firebase provides the Google and email/password authentication providers used by this site. PawBangla stores the verified Firebase user ID, email and private profile in Cloudflare D1; passwords remain with Firebase. A one-hour, Secure, HttpOnly, SameSite cookie is issued only after server-side signature, project, expiry and verified-email checks.
 
+For isolated local previews that use the Sites mock identity headers, set `PAWBANGLA_ENABLE_PREVIEW_AUTH=true` only in the local preview environment. Never set it on the public Worker. When Firebase is configured, the application ignores preview identity headers regardless of this flag.
+
 ### Supabase image storage setup
 
 1. Create a Supabase project on the Free plan. Current Free limits include 1 GB of file storage and 5 GB of egress. Free projects may pause after one week without activity; check the current pricing before launch.
