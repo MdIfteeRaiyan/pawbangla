@@ -12,7 +12,7 @@ const { d1 } = hostingConfig;
 const databaseId = process.env.PAWBANGLA_D1_DATABASE_ID || SITE_CREATOR_PLACEHOLDER_DATABASE_ID;
 const databaseName = process.env.PAWBANGLA_D1_DATABASE_NAME || "pawbangla-db";
 if (
-  process.env.WORKERS_CI === "1" &&
+  (process.env.WORKERS_CI === "1" || process.env.CI === "true") &&
   d1 && !process.env.PAWBANGLA_D1_DATABASE_ID
 ) {
   throw new Error(
