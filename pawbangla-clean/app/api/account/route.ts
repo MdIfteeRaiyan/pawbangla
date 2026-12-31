@@ -1,4 +1,4 @@
-import { getMemberAccount, json, requireUser, sameOrigin } from "../_lib";
+import { ensureMemberAccountsTable, getMemberAccount, json, requireUser, sameOrigin } from "../_lib";
 import { databaseRuntime } from "../_db";
 
 export const dynamic = "force-dynamic";
@@ -21,8 +21,7 @@ export async function GET() {
       canPostAdoption: Date.now() >= eligibleAt,
       email: account.email,
     });
-  } catch (error) {
-    console.error("PawBangla account GET failed", error);
+  } catch {
     return json({ error: "Account details are temporarily unavailable." }, 503);
   }
 }
@@ -44,6 +43,7 @@ export async function POST(request: Request) {
   try {
     const { db } = databaseRuntime();
     const now = Date.now();
+    await ensureMemberAccountsTable(db);
     await db.prepare(`INSERT INTO pawbangla_accounts (user_id, email, display_name, division, created_at, updated_at)
       VALUES (?, ?, ?, ?, ?, ?)
       ON CONFLICT(user_id) DO UPDATE SET email = excluded.email, display_name = excluded.display_name,
@@ -59,8 +59,7 @@ export async function POST(request: Request) {
       canPostAdoption: Date.now() >= eligibleAt,
       email: account.email,
     }, 201);
-  } catch (error) {
-    console.error("PawBangla account POST failed", error);
+  } catch {
     return json({ error: "Could not save your account details. Please try again." }, 503);
   }
 }

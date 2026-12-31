@@ -8,11 +8,13 @@ This repository builds a Cloudflare Worker using Vinext and the Cloudflare Vite 
 
 ### Workers Builds commands
 
-- Root directory: `/`
+- Root directory in the Git repository: `/pawbangla-clean/`
 - Build command: `pnpm run build`
 - Deploy command: `pnpm run deploy:cloudflare`
 - Preview command: `pnpm run preview:cloudflare`
 - Worker name: `pawbangla`
+
+Cloudflare currently builds this directory. Keep changes intended for the public Worker here; edits made only in the sibling `/pawbangla/` directory will not appear on the live site.
 
 Add these **build variables** in Workers Builds before its first build. They are resource identifiers/names, not passwords:
 
