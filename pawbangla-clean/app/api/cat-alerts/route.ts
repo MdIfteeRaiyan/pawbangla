@@ -1,5 +1,4 @@
-import { ensureCatAlertsTable, getMemberAccount, json, requireUser, runtime, sameOrigin, sanitizeImage } from "../_lib";
-import { queueAndSendAlertEmails } from "./_mail";
+import { ensureCatAlertsTable, ensureMemberAccountsTable, getMemberAccount, json, requireUser, runtime, sameOrigin, sanitizeImage } from "../_lib";
 import { queueReviewerNotice } from "../_reviewer-mail";
 import { databaseRuntime } from "../_db";
 
@@ -9,25 +8,26 @@ export async function GET() {
   try {
     const { db } = databaseRuntime();
     await ensureCatAlertsTable(db);
+    await ensureMemberAccountsTable(db);
     const user = await requireUser();
-    const result = await db.prepare(`SELECT id, owner_id AS ownerId, report_type AS type, species, cat_description AS catDescription,
-      event_time AS eventTime, location, landmark, latitude, longitude, details, contact_phone AS contactPhone,
-      photo_key AS photoKey, created_at AS createdAt, approved_at AS approvedAt
-      FROM cat_alerts WHERE status = 'approved' AND resolved_at IS NULL AND created_at > ?
-      ORDER BY approved_at DESC LIMIT 40`).bind(Date.now() - 7 * 24 * 60 * 60 * 1000).all();
+    const result = await db.prepare(`SELECT alerts.id, alerts.owner_id AS ownerId, alerts.report_type AS type, alerts.species,
+      alerts.cat_description AS catDescription, alerts.event_time AS eventTime,
+      COALESCE(accounts.division, 'Bangladesh') AS location,
+      alerts.photo_key AS photoKey, alerts.created_at AS createdAt, alerts.approved_at AS approvedAt
+      FROM cat_alerts AS alerts LEFT JOIN pawbangla_accounts AS accounts ON accounts.user_id = alerts.owner_id
+      WHERE alerts.status = 'approved' AND alerts.resolved_at IS NULL AND alerts.created_at > ?
+      ORDER BY alerts.approved_at DESC LIMIT 40`).bind(Date.now() - 7 * 24 * 60 * 60 * 1000).all();
     const alerts = (result.results ?? []).map((row: Record<string, unknown>) => {
-      const { ownerId, photoKey, ...publicRow } = row;
-      // Keep the exact submitted pin for the private review queue, but expose
-      // only an area-level location to public alert readers.
-      const latitude = row.latitude == null ? null : Math.round(Number(row.latitude) * 100) / 100;
-      const longitude = row.longitude == null ? null : Math.round(Number(row.longitude) * 100) / 100;
+      const { ownerId, photoKey } = row;
       return {
-        ...publicRow,
-        latitude,
-        longitude,
+        id: row.id, type: row.type, species: row.species, catDescription: row.catDescription,
+        eventTime: row.eventTime, location: row.location,
+        createdAt: row.createdAt, approvedAt: row.approvedAt,
+        latitude: null,
+        longitude: null,
         canResolve: Boolean(user && ownerId === user.userId),
         photoUrl: photoKey ? `/api/cat-alerts/${encodeURIComponent(String(row.id))}/image` : null,
-        mapUrl: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(latitude != null && longitude != null ? `${latitude},${longitude}` : [row.location, row.landmark].filter(Boolean).join(", "))}`,
+        mapUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(String(row.location))}`,
       };
     });
     return json({ alerts });
@@ -75,6 +75,9 @@ export async function POST(request: Request) {
     return json({ error: "Add the pet details, date and location, a contact number, and all required confirmations." }, 400);
   }
   const reportText = `${catDescription} ${location} ${landmark} ${details}`;
+  if (/(?:\+?88)?01[3-9]\d{8}/.test(reportText)) {
+    return json({ error: "Keep phone numbers in the private contact field, not the report text." }, 400);
+  }
   if (/\b(?:buy(?:ing)?|sell(?:ing)?|for\s+sale|price|payment|breeder|breeding)\b|৳|বিক্রি|কেনাবেচা|দাম|পেমেন্ট|ব্রিডার/i.test(reportText)) {
     return json({ error: "Pet SOS is for lost, found or injured animals. Remove any sale, price or payment language." }, 400);
   }
@@ -91,25 +94,22 @@ export async function POST(request: Request) {
     let image: { bytes: Uint8Array; type: string } | null = null;
     if (file instanceof File && file.size > 0) image = await sanitizeImage(file);
     const id = crypto.randomUUID();
-    const photoKey = image ? `cat-alerts/approved/${id}/${crypto.randomUUID()}` : null;
+    const photoKey = image ? `cat-alerts/pending/${id}/${crypto.randomUUID()}` : null;
     if (image && photoKey) await bucket.put(photoKey, image.bytes, {
-      httpMetadata: { contentType: image.type, cacheControl: "public, max-age=300" },
+      httpMetadata: { contentType: image.type, cacheControl: "private, no-store" },
     });
     try {
       await db.prepare(`INSERT INTO cat_alerts
-        (id, owner_id, report_type, species, cat_description, event_time, location, landmark, latitude, longitude, details, contact_phone, photo_key, photo_type, status, created_at, approved_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'approved', ?, ?)`)
-        .bind(id, user.userId, type, species, catDescription, eventTime, location, landmark, latitude, longitude, details, digits, photoKey, image?.type ?? null, Date.now(), Date.now()).run();
+        (id, owner_id, report_type, species, cat_description, event_time, location, landmark, latitude, longitude, details, contact_phone, photo_key, photo_type, status, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)`)
+        .bind(id, user.userId, type, species, catDescription, eventTime, location, landmark, latitude, longitude, details, digits, photoKey, image?.type ?? null, Date.now()).run();
     } catch (error) {
       if (photoKey) await bucket.delete(photoKey);
       throw error;
     }
-    let email = { configured: false, queued: 0, sent: 0, failed: 0 };
-    try { email = await queueAndSendAlertEmails(db, id, new URL(request.url).origin); } catch {}
     try { await queueReviewerNotice(db, "pet-sos", id, new URL(request.url).origin); } catch {}
-    return json({ id, status: "active", email }, 201);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Could not save the report.";
-    return json({ error: message }, 400);
+    return json({ id, status: "pending" }, 201);
+  } catch {
+    return json({ error: "Could not save the report. Please try again." }, 503);
   }
 }

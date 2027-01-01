@@ -298,19 +298,27 @@ export async function ensureIdentityChecksTable(db: D1Database) {
   await identityChecksSchemaReady;
 }
 
+export async function accountDeletionStatus(userId: string) {
+  if (!env.DB) throw new Error("Database is not configured");
+  const row = await env.DB.prepare("SELECT status FROM account_deletions WHERE user_id = ?").bind(userId).first<{ status: string }>();
+  return row?.status ?? null;
+}
+
 export async function requireUser() {
-  return getAuthenticatedUser();
+  const user = await getAuthenticatedUser();
+  if (!user || await accountDeletionStatus(user.userId)) return null;
+  return user;
 }
 
 export async function requireReviewer() {
   const user = await getAuthenticatedUser();
-  if (!user || !hasPrivilegedUid(user.userId, env.PAWBANGLA_OWNER_UID, env.PAWBANGLA_REVIEWER_UIDS)) return null;
+  if (!user || !hasPrivilegedUid(user.userId, env.PAWBANGLA_OWNER_UID, env.PAWBANGLA_REVIEWER_UIDS) || await accountDeletionStatus(user.userId)) return null;
   return user;
 }
 
 export async function requireOwner() {
   const user = await getAuthenticatedUser();
-  if (!user || !isOwnerUid(user.userId, env.PAWBANGLA_OWNER_UID)) return null;
+  if (!user || !isOwnerUid(user.userId, env.PAWBANGLA_OWNER_UID) || await accountDeletionStatus(user.userId)) return null;
   return user;
 }
 

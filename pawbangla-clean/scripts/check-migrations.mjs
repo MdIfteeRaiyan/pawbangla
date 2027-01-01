@@ -7,7 +7,7 @@ const db = new DatabaseSync(":memory:");
 try {
   for (const file of files) db.exec(readFileSync(new URL(`../drizzle/${file}`, import.meta.url), "utf8"));
   const tables = new Set(db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all().map(row => row.name));
-  const expectedTables = ["adoptions", "community_posts", "post_likes", "pawbangla_accounts", "cat_alerts", "cat_alert_subscribers", "cat_alert_email_queue", "user_reports", "directory_listing_overrides", "identity_checks", "reviewer_notification_queue"];
+  const expectedTables = ["adoptions", "community_posts", "post_likes", "pawbangla_accounts", "cat_alerts", "cat_alert_subscribers", "cat_alert_email_queue", "user_reports", "directory_listing_overrides", "identity_checks", "reviewer_notification_queue", "moderation_events", "account_deletions"];
   for (const table of expectedTables) if (!tables.has(table)) throw Error(`Migration output lacks ${table}`);
   for (const [table, columns] of Object.entries({
     post_likes: ["target_type", "target_id", "user_id", "created_at"],
@@ -15,6 +15,8 @@ try {
     cat_alert_subscribers: ["unsubscribe_token"],
     cat_alert_email_queue: ["last_error"],
     directory_listing_overrides: ["active", "updated_by"],
+    moderation_events: ["actor_id", "from_status", "to_status", "reason"],
+    account_deletions: ["user_id", "status", "requested_at", "completed_at"],
   })) {
     const present = new Set(db.prepare(`PRAGMA table_info(${table})`).all().map(row => row.name));
     for (const column of columns) if (!present.has(column)) throw Error(`Migration output lacks ${table}.${column}`);
