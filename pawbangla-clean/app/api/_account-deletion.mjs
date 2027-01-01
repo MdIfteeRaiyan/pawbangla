@@ -21,18 +21,22 @@ export async function deletePawBanglaData(db, bucket, userId) {
     db.prepare('SELECT id, photo_key AS photoKey FROM community_posts WHERE owner_id = ?').bind(userId).all(),
     db.prepare('SELECT id, photo_key AS photoKey FROM cat_alerts WHERE owner_id = ?').bind(userId).all(),
   ]);
-  const alertRows = alerts.results ?? [];
   const owned = [
     ...(adoptions.results ?? []).map(row => ({ type: 'adoption', ...row })),
     ...(photos.results ?? []).map(row => ({ type: 'community', ...row })),
-    ...alertRows.map(row => ({ type: 'cat-sos', ...row })),
+    ...(alerts.results ?? []).map(row => ({ type: 'cat-sos', ...row })),
   ];
   for (const record of owned) if (record.photoKey) await bucket.delete(record.photoKey);
   await db.batch([
-    ...alertRows.map(row => db.prepare('DELETE FROM cat_alert_email_queue WHERE alert_id = ?').bind(row.id)),
-    ...owned.map(row => db.prepare('DELETE FROM user_reports WHERE target_type = ? AND target_id = ?').bind(row.type, row.id)),
-    ...owned.map(row => db.prepare('DELETE FROM moderation_events WHERE target_type = ? AND target_id = ?').bind(row.type, row.id)),
-    ...owned.filter(row => row.type !== 'cat-sos').map(row => db.prepare('DELETE FROM post_likes WHERE target_type = ? AND target_id = ?').bind(row.type, row.id)),
+    db.prepare('DELETE FROM cat_alert_email_queue WHERE alert_id IN (SELECT id FROM cat_alerts WHERE owner_id = ?)').bind(userId),
+    db.prepare("DELETE FROM user_reports WHERE target_type = 'adoption' AND target_id IN (SELECT id FROM adoptions WHERE owner_id = ?)").bind(userId),
+    db.prepare("DELETE FROM user_reports WHERE target_type = 'community' AND target_id IN (SELECT id FROM community_posts WHERE owner_id = ?)").bind(userId),
+    db.prepare("DELETE FROM user_reports WHERE target_type = 'cat-sos' AND target_id IN (SELECT id FROM cat_alerts WHERE owner_id = ?)").bind(userId),
+    db.prepare("DELETE FROM moderation_events WHERE target_type = 'adoption' AND target_id IN (SELECT id FROM adoptions WHERE owner_id = ?)").bind(userId),
+    db.prepare("DELETE FROM moderation_events WHERE target_type = 'community' AND target_id IN (SELECT id FROM community_posts WHERE owner_id = ?)").bind(userId),
+    db.prepare("DELETE FROM moderation_events WHERE target_type = 'cat-sos' AND target_id IN (SELECT id FROM cat_alerts WHERE owner_id = ?)").bind(userId),
+    db.prepare("DELETE FROM post_likes WHERE target_type = 'adoption' AND target_id IN (SELECT id FROM adoptions WHERE owner_id = ?)").bind(userId),
+    db.prepare("DELETE FROM post_likes WHERE target_type = 'community' AND target_id IN (SELECT id FROM community_posts WHERE owner_id = ?)").bind(userId),
     db.prepare('DELETE FROM moderation_events WHERE actor_id = ?').bind(userId),
     db.prepare('DELETE FROM adoptions WHERE owner_id = ?').bind(userId),
     db.prepare('DELETE FROM community_posts WHERE owner_id = ?').bind(userId),
