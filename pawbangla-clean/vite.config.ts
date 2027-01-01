@@ -4,21 +4,10 @@ import hostingConfig from "./.openai/hosting.json";
 import { readExecutionProfile } from "./scripts/execution-profile.mjs";
 import { sites } from "./build/sites-vite-plugin";
 import { connectorPreview } from "./build/connector-preview-plugin.mjs";
-
-const SITE_CREATOR_PLACEHOLDER_DATABASE_ID =
-  "00000000-0000-4000-8000-000000000000";
+import { validateBuildConfig } from "./build/validate-config.mjs";
 
 const { d1 } = hostingConfig;
-const databaseId = process.env.PAWBANGLA_D1_DATABASE_ID || SITE_CREATOR_PLACEHOLDER_DATABASE_ID;
-const databaseName = process.env.PAWBANGLA_D1_DATABASE_NAME || "pawbangla-db";
-if (
-  (process.env.WORKERS_CI === "1" || process.env.CI === "true") &&
-  d1 && !process.env.PAWBANGLA_D1_DATABASE_ID
-) {
-  throw new Error(
-    "Set PAWBANGLA_D1_DATABASE_ID in Cloudflare Workers Builds before deploying PawBangla.",
-  );
-}
+const { databaseId, databaseName } = validateBuildConfig(process.env, Boolean(d1));
 
 // macOS Seatbelt blocks FSEvents, so Codex previews need polling for HMR.
 const isCodexSeatbeltSandbox = process.env.CODEX_SANDBOX === "seatbelt";

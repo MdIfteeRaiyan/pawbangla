@@ -65,20 +65,7 @@ export async function verifyFirebaseIdToken(token: string): Promise<Authenticate
 export async function getAuthenticatedUser(): Promise<AuthenticatedUser | null> {
   const requestHeaders = await headers();
   const token = readCookie(requestHeaders.get("cookie") ?? "", SESSION_COOKIE);
-  if (token) return verifyFirebaseIdToken(token);
-
-  // Keep ChatGPT-hosted previews compatible while the standalone Cloudflare
-  // release uses Firebase-backed sessions.
-  if (env.PAWBANGLA_FIREBASE_PROJECT_ID || env.PAWBANGLA_ENABLE_PREVIEW_AUTH !== "true") return null;
-  const userId = requestHeaders.get("oai-authenticated-user-id");
-  const email = requestHeaders.get("oai-authenticated-user-email");
-  if (!userId || !email) return null;
-  const encodedName = requestHeaders.get("oai-authenticated-user-full-name");
-  let fullName: string | null = null;
-  if (encodedName && requestHeaders.get("oai-authenticated-user-full-name-encoding") === "percent-encoded-utf-8") {
-    try { fullName = decodeURIComponent(encodedName); } catch { fullName = null; }
-  }
-  return { userId, email: email.toLowerCase(), fullName, displayName: fullName || email };
+  return token ? verifyFirebaseIdToken(token) : null;
 }
 
 export function sessionCookie(token: string, maxAge: number) {

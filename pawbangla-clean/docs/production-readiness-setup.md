@@ -1,6 +1,6 @@
 # Production setup checklist
 
-Follow the Cloudflare and Firebase setup in the repository [README](../README.md). Before announcing PawBangla publicly, verify these behaviors in the deployed hostname:
+Follow the Cloudflare and Firebase setup in the repository [README](../../README.md). Before announcing PawBangla publicly, verify these behaviors in the deployed hostname:
 
 1. Firebase Google sign-in and email/password sign-in both establish a secure session; unverified email/password accounts are blocked.
 2. Email password reset works, and Firebase lists the actual Cloudflare hostname as authorized.
