@@ -20,7 +20,6 @@ export function useRemote<T>(path: string): Remote<T> {
   const [result, setResult] = useState<Omit<Remote<T>, "retry">>({ state: "loading", data: null, error: "", status: 0 });
   useEffect(() => {
     const controller = new AbortController();
-    setResult({ state: "loading", data: null, error: "", status: 0 });
     apiRequest<T>(path, { signal: controller.signal }).then(data => {
       if (!controller.signal.aborted) setResult({ state: "success", data, error: "", status: 200 });
     }).catch(error => {
@@ -28,5 +27,5 @@ export function useRemote<T>(path: string): Remote<T> {
     });
     return () => controller.abort();
   }, [path, revision]);
-  return { ...result, retry: useCallback(() => setRevision(value => value + 1), []) };
+  return { ...result, retry: useCallback(() => { setResult({ state: "loading", data: null, error: "", status: 0 }); setRevision(value => value + 1); }, []) };
 }

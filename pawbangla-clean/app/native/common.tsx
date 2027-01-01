@@ -22,6 +22,15 @@ export function AccountGate({ children, adoption = false }: { children: React.Re
   }
   if (!account.data?.exists) return <div className="feedback"><p>{t("Create your PawBangla account first.", "প্রথমে PawBangla অ্যাকাউন্ট তৈরি করুন।")}</p><a className="button button-primary" href="/account-setup.html">{t("Create account", "অ্যাকাউন্ট তৈরি করুন")}</a></div>;
   if (adoption && !account.data.canPostAdoption) return <Feedback kind="info" message={t("Rehoming opens 12 hours after account creation and requires a completed identity check. New identity checks are currently paused.", "অ্যাকাউন্ট তৈরির ১২ ঘণ্টা পর এবং পরিচয় যাচাইয়ের পর নতুন ঘরের পোস্ট দেওয়া যায়। নতুন পরিচয় যাচাই আপাতত বন্ধ আছে।")} />;
+  return adoption ? <IdentityGate>{children}</IdentityGate> : <>{children}</>;
+}
+
+function IdentityGate({ children }: { children: React.ReactNode }) {
+  const { t } = useLanguage();
+  const identity = useRemote<{ status: string }>("/api/identity-check");
+  if (identity.state === "loading") return <Feedback kind="loading" message={t("Checking rehoming eligibility…", "নতুন ঘরের যোগ্যতা যাচাই হচ্ছে…")} />;
+  if (identity.state === "error") return <Feedback kind="error" message={identity.error} retry={identity.retry} />;
+  if (identity.data?.status !== "verified") return <Feedback kind="info" message={t("Rehoming requires an existing completed identity check. New checks are paused while a safe process is prepared.", "নতুন ঘরে দেওয়ার জন্য আগে সম্পন্ন পরিচয় যাচাই প্রয়োজন। নিরাপদ প্রক্রিয়া তৈরির সময় নতুন যাচাই বন্ধ আছে।")} />;
   return <>{children}</>;
 }
 

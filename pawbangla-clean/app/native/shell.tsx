@@ -22,7 +22,7 @@ function Chrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const session = useRemote<Session>("/api/me");
-  useEffect(() => { setMenuOpen(false); document.getElementById("main-content")?.focus(); }, [pathname]);
+  useEffect(() => { document.getElementById("main-content")?.focus(); }, [pathname]);
   const accountHref = session.data?.authenticated ? "/account-setup.html" : `/login.html?return_to=${encodeURIComponent(pathname || "/")}`;
   return <>
     <a className="skip-link" href="#main-content">{t("Skip to content", "মূল অংশে যান")}</a>
@@ -30,7 +30,7 @@ function Chrome({ children }: { children: React.ReactNode }) {
       <div className="shell-inner header-row">
         <Link className="wordmark" href="/" aria-label="PawBangla home">PawBangla<span aria-hidden="true">.</span></Link>
         <button type="button" className="menu-toggle" aria-expanded={menuOpen} aria-controls="main-nav" onClick={() => setMenuOpen(value => !value)}>{menuOpen ? t("Close", "বন্ধ করুন") : t("Menu", "মেনু")}</button>
-        <nav id="main-nav" className={`main-nav${menuOpen ? " nav-open" : ""}`} aria-label={t("Primary navigation", "প্রধান নেভিগেশন")}>
+        <nav id="main-nav" className={`main-nav${menuOpen ? " nav-open" : ""}`} aria-label={t("Primary navigation", "প্রধান নেভিগেশন")} onClick={() => setMenuOpen(false)}>
           {links.map(link => <Link key={link.href} href={link.href} aria-current={pathname === link.href ? "page" : undefined}>{t(link.en, link.bn)}</Link>)}
         </nav>
         <div className="header-actions">
