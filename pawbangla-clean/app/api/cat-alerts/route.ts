@@ -1,12 +1,13 @@
 import { ensureCatAlertsTable, getMemberAccount, json, requireUser, runtime, sameOrigin, sanitizeImage } from "../_lib";
 import { queueAndSendAlertEmails } from "./_mail";
 import { queueReviewerNotice } from "../_reviewer-mail";
+import { databaseRuntime } from "../_db";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const { db } = runtime();
+    const { db } = databaseRuntime();
     await ensureCatAlertsTable(db);
     const user = await requireUser();
     const result = await db.prepare(`SELECT id, owner_id AS ownerId, report_type AS type, species, cat_description AS catDescription,
@@ -15,7 +16,7 @@ export async function GET() {
       FROM cat_alerts WHERE status = 'approved' AND resolved_at IS NULL AND created_at > ?
       ORDER BY approved_at DESC LIMIT 40`).bind(Date.now() - 7 * 24 * 60 * 60 * 1000).all();
     const alerts = (result.results ?? []).map((row: Record<string, unknown>) => {
-      const { ownerId, ...publicRow } = row;
+      const { ownerId, photoKey, ...publicRow } = row;
       // Keep the exact submitted pin for the private review queue, but expose
       // only an area-level location to public alert readers.
       const latitude = row.latitude == null ? null : Math.round(Number(row.latitude) * 100) / 100;
@@ -25,7 +26,7 @@ export async function GET() {
         latitude,
         longitude,
         canResolve: Boolean(user && ownerId === user.userId),
-        photoUrl: row.photoKey ? `/api/cat-alerts/${encodeURIComponent(String(row.id))}/image` : null,
+        photoUrl: photoKey ? `/api/cat-alerts/${encodeURIComponent(String(row.id))}/image` : null,
         mapUrl: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(latitude != null && longitude != null ? `${latitude},${longitude}` : [row.location, row.landmark].filter(Boolean).join(", "))}`,
       };
     });
@@ -40,7 +41,7 @@ export async function POST(request: Request) {
   const user = await requireUser();
   if (!user) return json({ error: "Sign in to PawBangla to report a pet SOS." }, 401);
   try {
-    if (!await getMemberAccount(runtime().db, user.userId)) return json({ error: "Create your PawBangla account before posting. Pet SOS reports are available immediately after account setup.", code: "ACCOUNT_REQUIRED" }, 403);
+  if (!await getMemberAccount(databaseRuntime().db, user.userId)) return json({ error: "Create your PawBangla account before posting. Pet SOS reports are available immediately after account setup.", code: "ACCOUNT_REQUIRED" }, 403);
   } catch { return json({ error: "Account details are temporarily unavailable. Please try again." }, 503); }
   if (Number(request.headers.get("content-length") || 0) > 6 * 1024 * 1024) {
     return json({ error: "Photo and report must be smaller than 6 MB." }, 413);

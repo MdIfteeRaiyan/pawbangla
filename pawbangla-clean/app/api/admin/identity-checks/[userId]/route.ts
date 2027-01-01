@@ -1,4 +1,5 @@
 import { ensureIdentityChecksTable, json, requireReviewer, runtime, sameOrigin } from "../../../_lib";
+import { mayReviewRecord } from "../../../../auth-policy.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ userI
   if (!new Set(["verify", "reject"]).has(action) || note.length < 8) return json({ error: "Choose verify or reject and add a private review note." }, 400);
   try {
     const { userId } = await context.params;
+    if (!mayReviewRecord(reviewer.userId, userId)) return json({ error: "A different reviewer must handle your own identity check." }, 403);
     const { db } = runtime();
     await ensureIdentityChecksTable(db);
     const result = await db.prepare(`UPDATE identity_checks SET status = ?, reviewed_at = ?, reviewer_id = ?, review_note = ?

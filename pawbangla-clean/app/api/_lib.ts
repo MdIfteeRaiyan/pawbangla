@@ -1,11 +1,20 @@
 import { env } from "cloudflare:workers";
 import { getAuthenticatedUser } from "../firebase-auth";
+import { hasPrivilegedUid, isOwnerUid } from "../auth-policy.mjs";
+import { sameOriginRequest } from "../origin-policy.mjs";
 
 export function json(data: unknown, status = 200) {
   return Response.json(data, {
     status,
     headers: { "Cache-Control": "no-store" },
   });
+}
+
+/** Run fixed compatibility DDL as complete statements; D1 exec splits SQL by line. */
+export async function execSchema(db: D1Database, sql: string) {
+  for (const statement of sql.split(";").map(part => part.trim()).filter(Boolean)) {
+    await db.prepare(statement).run();
+  }
 }
 
 export function runtime() {
@@ -64,7 +73,7 @@ export type MemberAccount = {
 
 export async function ensureMemberAccountsTable(db: D1Database) {
   if (!memberAccountsSchemaReady) {
-    memberAccountsSchemaReady = db.exec(`CREATE TABLE IF NOT EXISTS pawbangla_accounts (
+    memberAccountsSchemaReady = execSchema(db, `CREATE TABLE IF NOT EXISTS pawbangla_accounts (
       user_id TEXT PRIMARY KEY NOT NULL,
       email TEXT NOT NULL,
       display_name TEXT NOT NULL,
@@ -90,7 +99,7 @@ export async function getMemberAccount(db: D1Database, userId: string) {
 
 export async function ensurePostLikesTable(db: D1Database) {
   if (!postLikesSchemaReady) {
-    postLikesSchemaReady = db.exec(`CREATE TABLE IF NOT EXISTS post_likes (
+    postLikesSchemaReady = execSchema(db, `CREATE TABLE IF NOT EXISTS post_likes (
       target_type TEXT NOT NULL CHECK (target_type IN ('adoption', 'community')),
       target_id TEXT NOT NULL,
       user_id TEXT NOT NULL,
@@ -108,7 +117,7 @@ export async function ensurePostLikesTable(db: D1Database) {
 
 export async function ensureCommunityTable(db: D1Database) {
   if (!communitySchemaReady) {
-    communitySchemaReady = db.exec(`CREATE TABLE IF NOT EXISTS community_posts (
+    communitySchemaReady = execSchema(db, `CREATE TABLE IF NOT EXISTS community_posts (
     id TEXT PRIMARY KEY NOT NULL,
     owner_id TEXT NOT NULL,
     pet_name TEXT NOT NULL,
@@ -133,7 +142,7 @@ let catAlertsSchemaReady: Promise<void> | null = null;
 
 export async function ensureCatAlertsTable(db: D1Database) {
   if (!catAlertsSchemaReady) {
-    catAlertsSchemaReady = db.exec(`CREATE TABLE IF NOT EXISTS cat_alerts (
+    catAlertsSchemaReady = execSchema(db, `CREATE TABLE IF NOT EXISTS cat_alerts (
     id TEXT PRIMARY KEY NOT NULL,
     owner_id TEXT NOT NULL,
     report_type TEXT NOT NULL CHECK (report_type IN ('lost', 'found', 'injured')),
@@ -210,7 +219,7 @@ let safetyReportsSchemaReady: Promise<void> | null = null;
 
 export async function ensureSafetyReportsTable(db: D1Database) {
   if (!safetyReportsSchemaReady) {
-    safetyReportsSchemaReady = db.exec(`CREATE TABLE IF NOT EXISTS user_reports (
+    safetyReportsSchemaReady = execSchema(db, `CREATE TABLE IF NOT EXISTS user_reports (
       id TEXT PRIMARY KEY NOT NULL,
       reporter_id TEXT NOT NULL,
       target_type TEXT NOT NULL CHECK (target_type IN ('adoption', 'community', 'cat-sos', 'directory')),
@@ -239,7 +248,7 @@ let directoryOverridesSchemaReady: Promise<void> | null = null;
 
 export async function ensureDirectoryOverridesTable(db: D1Database) {
   if (!directoryOverridesSchemaReady) {
-    directoryOverridesSchemaReady = db.exec(`CREATE TABLE IF NOT EXISTS directory_listing_overrides (
+    directoryOverridesSchemaReady = execSchema(db, `CREATE TABLE IF NOT EXISTS directory_listing_overrides (
       listing_id TEXT PRIMARY KEY NOT NULL,
       phone TEXT NOT NULL DEFAULT '',
       phone_display TEXT NOT NULL DEFAULT '',
@@ -270,7 +279,7 @@ let identityChecksSchemaReady: Promise<void> | null = null;
 
 export async function ensureIdentityChecksTable(db: D1Database) {
   if (!identityChecksSchemaReady) {
-    identityChecksSchemaReady = db.exec(`CREATE TABLE IF NOT EXISTS identity_checks (
+    identityChecksSchemaReady = execSchema(db, `CREATE TABLE IF NOT EXISTS identity_checks (
       user_id TEXT PRIMARY KEY NOT NULL,
       full_name TEXT NOT NULL,
       email TEXT NOT NULL,
@@ -295,30 +304,18 @@ export async function requireUser() {
 
 export async function requireReviewer() {
   const user = await getAuthenticatedUser();
-  const allowlist = (env.PAWBANGLA_REVIEWER_EMAILS ?? "")
-    .split(",")
-    .map((value) => value.trim().toLowerCase())
-    .filter(Boolean);
-  const ownerEmail = (env.PAWBANGLA_OWNER_EMAIL ?? "").trim().toLowerCase();
-  if (ownerEmail) allowlist.push(ownerEmail);
-  if (!user || !allowlist.includes(user.email.toLowerCase())) return null;
+  if (!user || !hasPrivilegedUid(user.userId, env.PAWBANGLA_OWNER_UID, env.PAWBANGLA_REVIEWER_UIDS)) return null;
   return user;
 }
 
 export async function requireOwner() {
   const user = await getAuthenticatedUser();
-  const ownerEmail = (env.PAWBANGLA_OWNER_EMAIL ?? "").trim().toLowerCase();
-  if (!user || !ownerEmail || user.email.toLowerCase() !== ownerEmail) return null;
+  if (!user || !isOwnerUid(user.userId, env.PAWBANGLA_OWNER_UID)) return null;
   return user;
 }
 
 export function sameOrigin(request: Request) {
-  const origin = request.headers.get("origin");
-  try {
-    return Boolean(origin) && new URL(origin!).origin === new URL(request.url).origin;
-  } catch {
-    return false;
-  }
+  return sameOriginRequest(request);
 }
 
 export function blockedSaleText(value: string) {

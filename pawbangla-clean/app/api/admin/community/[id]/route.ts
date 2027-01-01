@@ -1,4 +1,5 @@
 import { ensureCommunityTable, json, requireReviewer, runtime, sameOrigin } from "../../../_lib";
+import { mayReviewRecord } from "../../../../auth-policy.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -13,9 +14,10 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     const { id } = await context.params;
     const { db, bucket } = runtime();
     await ensureCommunityTable(db);
-    const row = await db.prepare("SELECT photo_key FROM community_posts WHERE id = ? AND status IN ('pending', 'escalated')")
-      .bind(id).first<{ photo_key: string }>();
+    const row = await db.prepare("SELECT photo_key, owner_id FROM community_posts WHERE id = ? AND status IN ('pending', 'escalated')")
+      .bind(id).first<{ photo_key: string; owner_id: string }>();
     if (!row) return json({ error: "This photo is no longer awaiting review." }, 404);
+    if (!mayReviewRecord(reviewer.userId, row.owner_id)) return json({ error: "A different reviewer must handle your own photo." }, 403);
     if (action === "escalate") {
       await db.prepare("UPDATE community_posts SET status = 'escalated', reviewed_by = ? WHERE id = ? AND status IN ('pending', 'escalated')")
         .bind(reviewer.userId, id).run();

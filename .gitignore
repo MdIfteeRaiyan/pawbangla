@@ -1,0 +1,24 @@
+**/node_modules/
+**/.next/
+**/.vinext/
+**/dist/
+**/.wrangler/
+**/coverage/
+**/playwright-report/
+**/test-results/
+**/.sites-runtime/
+*.tsbuildinfo
+
+# Local credentials; only documented fake examples may be committed.
+**/.env
+**/.env.*
+!**/.env.example
+
+# Historical bundles and private keys stay outside Git.
+*.tar.gz
+*.tgz
+*.zip
+*.pem
+*.key
+*.p12
+*.pfx
