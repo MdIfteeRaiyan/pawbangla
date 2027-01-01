@@ -112,7 +112,7 @@ try {
   await expectStatus('/api/cat-alerts/mine', 401);
   await expectStatus('/api/cat-alerts/approved-synthetic', 401, { method: 'PATCH', headers: { Origin: base, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'resolve' }) });
   await expectStatus('/api/identity-check', 401, { method: 'POST', headers: { Origin: base, 'Content-Type': 'application/json' }, body: '{}' });
-  await expectStatus('/api/cat-alerts/subscription', 200);
+  await expectStatus('/api/cat-alerts/subscription', 200, { signal: AbortSignal.timeout(20000) });
   await expectStatus('/api/cat-alerts/subscription', 401, { method: 'POST', headers: { Origin: base, 'Content-Type': 'application/json' }, body: '{}' });
   await expectStatus('/api/admin/me', 403, { headers: { 'oai-authenticated-user-id': 'owner-uid' } });
   await expectStatus('/api/auth/session', 403, { method: 'POST', headers: { Origin: 'https://evil.invalid', 'Content-Type': 'application/json' }, body: '{}' });
