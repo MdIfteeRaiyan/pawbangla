@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "./link";
 import { AccountGate, PageIntro, SubmissionForm } from "./common";
 import { useRemote } from "./api";
 import { Feedback } from "./feedback";

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "./native/link";
 import { useLanguage } from "./native/language";
 
 export default function Home() {

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "./link";
 import { useState } from "react";
 import { apiRequest } from "./api";
 import { Feedback } from "./feedback";

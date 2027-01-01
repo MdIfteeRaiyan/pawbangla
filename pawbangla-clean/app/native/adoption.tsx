@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "./link";
 import { useMemo, useState } from "react";
 import { useRemote } from "./api";
 import { AccountGate, PageIntro, PetSpecies, SubmissionForm } from "./common";

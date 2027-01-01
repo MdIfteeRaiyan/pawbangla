@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "./link";
 import { Feedback } from "./feedback";
 import { PageIntro } from "./common";
 import { useLanguage } from "./language";

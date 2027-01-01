@@ -1,6 +1,6 @@
 # Phase 05 native workflow inventory
 
-The canonical app is `pawbangla-clean`. These routes now render through the Next/Vinext shell, with real URLs, browser Back and refresh. The old `public/pawbangla.html` remains temporarily for static legacy links and rollback; it is no longer the default route renderer.
+The canonical app is `pawbangla-clean`. These routes now render through the Next/Vinext shell, with real URLs, browser Back and refresh. The old `public/pawbangla.html` remains temporarily for static legacy links and rollback; it is no longer the default route renderer. The pinned Vinext client `Link` handler did not navigate in the built Worker browser test, so native routes currently use ordinary anchors. This gives a full page navigation; removing that extra reload requires a verified framework routing repair.
 
 | Journey | Entry and result | API | State |
 | --- | --- | --- | --- |
