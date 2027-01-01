@@ -6,7 +6,7 @@ The supplied audit covers `main` at `4d1aac1`. Current HEAD is `1b8a0aef9eb84534
 
 - Branch `main`, origin `MdIfteeRaiyan/pawbangla`. Untracked `PawBangla-header-deploy-stability-revised.patch`, `pawbangla/pawbangla/`, `pawbangla/unmad/` were preserved.
 - Earlier owner Cloudflare Builds screenshot showed `/pawbangla-clean/`, production branch `main`, build `pnpm run build`, deploy `pnpm run deploy:cloudflare`. Dashboard is inaccessible now; proposed canonical tree is `pawbangla-clean`, pending owner recheck of Build root and deployed commit.
-- Both trees have 185 matching tracked relative paths. Fifteen differ in content: README, nine API routes, lockfile, workspace file, favicon, and Vite config.
+- Both trees had 185 matching tracked relative paths. Fifteen differed in content: README, ten API routes, lockfile, workspace file, favicon, and Vite config.
 - Node 26.15.1; `node --check public/adoption-demo.js`, `node_modules/.bin/tsc.cmd --noEmit`, `npm.cmd run lint`, `npm.cmd run build` passed in `pawbangla-clean`. No clean install: pnpm is unavailable and node_modules is a junction. No test script or CI workflow was found.
 - Browser/native host unavailable; no screenshots, mobile, keyboard or screen-reader pass. No staging users or isolated D1 fixture. No live mutations performed.
 
@@ -14,10 +14,10 @@ The supplied audit covers `main` at `4d1aac1`. Current HEAD is `1b8a0aef9eb84534
 
 | ID | Severity | Issue | Evidence | Path/function | Phase | Acceptance test | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| CR-1 | Critical | Duplicate app trees | Audit §5; current source where noted | `both trees` | 1 | Confirm one build root and parity | reproduced |
+| CR-1 | Critical | Duplicate app trees | 185 tracked sibling paths retired on repair branch; ten database-only route changes migrated | `pawbangla-clean/app/api/`; root `README.md` | 1 | Confirm one build root and parity | code complete, locally verified; production cutover owner-blocked |
 | CR-2 | Critical | Schema and migration drift | Audit §5; current source where noted | `app/api/_lib.ts; db/schema.ts; drizzle` | 2 | Fresh and migrated D1 schemas match | reproduced |
-| CR-3 | Critical | Preview header impersonation | Audit §5; current source where noted | `app/firebase-auth.ts; app/chatgpt-auth.ts` | 1 | Forged headers fail in production build | reproduced, env unknown |
-| CR-4 | Critical | Committed deploy archives | Audit §5; current source where noted | `pawbangla-deploy*.tar.gz` | 1 | Safe archive inventory and secret scan | reproduced, contents unknown |
+| CR-3 | Critical | Preview header impersonation | Fallback and unused helper removed; build rejects old flag | `app/firebase-auth.ts; vite.config.ts` | 1 | Forged headers fail in production build | code complete, unit checked; staging API test pending |
+| CR-4 | Critical | Committed deploy archives | Six tracked archives removed; three pairs identical; safe member and redacted history scans found no high-confidence patterns | Git history; `.gitignore`; `scripts/audit-archives.mjs` | 1 | Safe archive inventory and secret scan | current files clean; historical exposure unresolved pending owner review |
 | CR-5 | Critical | No backup/restore/rollback | Audit §5; current source where noted | `docs; drizzle` | 2 | Isolated export and restore rehearsal | open |
 | CR-6 | Critical | SOS data and takedown safety | Audit §5; current source where noted | `app/api/cat-alerts/route.ts; _mail.ts` | 2 | No internal keys, direct takedown, bounded mail | photoKey reproduced |
 | CR-7 | Critical | Iframe monolith | Audit §5; current source where noted | `app/page.tsx; app/[space]/page.tsx` | 3 | Route content and per-space fetch tests | reproduced |
@@ -57,7 +57,7 @@ The supplied audit covers `main` at `4d1aac1`. Current HEAD is `1b8a0aef9eb84534
 | CMA-15 | Major code | i18n is only a toggle | Audit §5; current source where noted | `public/*.html` | 3 | All static and dynamic text translated | reproduced |
 | CMA-16 | Major code | SEO basics missing | Audit §5; current source where noted | `app/layout.tsx; app/page.tsx` | 3 | Canonical robots sitemap checks | open |
 | CMA-17 | Major code | Unused component and dependency weight | Audit §5; current source where noted | `components/ui; package.json` | 3 | Usage and bundle audit | open |
-| CMA-18 | Major code | Template notes API | Audit §5; current source where noted | `examples/d1` | 1 | Template API absent from release | reproduced |
+| CMA-18 | Major code | Template notes API | Unused examples removed from active tree | `examples/d1` | 1 | Template API absent from release | code complete, locally verified |
 | Cmi-1 | Minor code | Hardcoded directory | Audit §5; current source where noted | `app/directory-data.ts` | 3 | Focused negative or accessibility test | open |
 | Cmi-2 | Minor code | No Bangla directory search | Audit §5; current source where noted | `public/pawbangla.html` | 3 | Focused negative or accessibility test | open |
 | Cmi-3 | Minor code | Hotlinked stock video | Audit §5; current source where noted | `public/pawbangla.html` | 3 | Focused negative or accessibility test | open |
@@ -100,7 +100,7 @@ The supplied audit covers `main` at `4d1aac1`. Current HEAD is `1b8a0aef9eb84534
 
 | ID | Severity | Evidence | Path | Phase | Acceptance test | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| N-1 | Major | A later commit put eight fictional profiles into the public production asset tree, conflicting with the new fixtures-only-in-tests/staging rule | `public/adoption-demo.js`; `public/demo-pets/` | 1 | Production artifact contains no fictional adoption profiles; real empty/error state is useful | reproduced |
+| N-1 | Major | A later commit put eight fictional profiles into the public production asset tree, conflicting with the new fixtures-only-in-tests/staging rule | `public/adoption-demo.js`; `public/demo-pets/` | 1 | Production artifact contains no fictional adoption profiles; real empty/error state is useful | profiles removed and static browser checked; empty/error UX still open |
 | N-2 | Minor | Later change persisted language and localized home pathways but not all legal/dynamic UI | `public/pawbangla.html` | 3 | Complete EN/BN journey across reloads and routes | partly fixed |
 
 ## Design and content findings
@@ -124,6 +124,22 @@ The supplied audit covers `main` at `4d1aac1`. Current HEAD is `1b8a0aef9eb84534
 - All six deploy tarballs are tracked. Contents/history not scanned; no archive extracted. Secret-pattern scan returned only documentation filenames, not a comprehensive credential audit.
 - Previous-turn live auth-config false and adoption 503 are historical to this baseline. Runtime bindings and secret values cannot be inferred from source. No production-ready claim is made.
 
-## Phase 1 proposal
+## Baseline Phase 1 proposal (historical)
 
 Confirm build root in Cloudflare dashboard; remove synthetic profiles from the production artifact; isolate preview auth; make loading/empty/error states distinct; clarify care and identity copy; add a deterministic test/CI base. Keep production deployment and push out of scope. Each completed row must record changed paths, commands/results, local/staging/production verification, residual risk and rollback notes.
+
+## Phase 01 execution record (local repair branch)
+
+**Scope completed in code:** CR-1, CR-3, CR-4 current-files cleanup, CMA-18, N-1 removal, and CI/test groundwork. Ten sibling API routes used `databaseRuntime()` instead of `runtime().db`; those changes were brought into `pawbangla-clean/app/api/`. The sibling's remaining differences were README, lock/workspace policy, favicon and Vite comment, not separate routes/data/migrations/assets. The 185 tracked sibling paths, six archives, obsolete import README, unused example API and public fictional adoption gallery were removed from this branch. Local untracked user directories and patch remain untouched. One root README and one app package/lockfile now describe the canonical source.
+
+**Changed paths:** root `README.md`, `.gitignore`, `.github/workflows/quality.yml`; canonical `package.json`, `pnpm-lock.yaml`, `.node-version`, `.env.example`, `vite.config.ts`, `app/firebase-auth.ts`, ten API routes, `public/pawbangla.html`, `public/adoption-demo.js` removal and related photos, `scripts/`, `tests/`, `playwright.config.ts`, and the docs in this directory. No deployment configuration outside this branch was changed.
+
+**Archive and secret evidence:** All six tracked tarballs formed three byte-identical pairs. Read-only tar scans reported 111, 113 and 149 members respectively, no unsafe paths, links, special entries, environment/key filenames or high-confidence credential patterns. No member was extracted or run. The redacted scanner checked 378 working-tree files and 258 reachable history blobs before cleanup, with zero matches; after cleanup in a fresh worktree it checked 186 files and 283 blobs, again zero matches. Binary and unknown token formats remain outside that scanner's guarantee. Historical blobs remain in Git; no history rewrite or rotation occurred. The owner should review any known credentials used when those archives were made. If an actual credential is found, revoke/rotate that type in its provider, update Cloudflare secrets, and then coordinate any history cleanup; do not treat a negative pattern scan as proof of no exposure.
+
+**Fresh-worktree checks:** `npx pnpm@10.34.11 install --frozen-lockfile` passed with 642 packages in a detached worktree. `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run test` (5 tests), `npm.cmd run test:migrations` (2 SQL files applied in memory), `npm.cmd run build`, and `npm.cmd run test:browser` (2 static Chromium smoke tests) passed. Node 22.16.0 ran migration smoke and the production build successfully. `git check-ignore` confirmed local `.env`, `dist/` and `*.tar.gz` paths are ignored. The local Windows `workerd` binary could not start, so API browser integration and D1 staging checks are **not** passed. The migration smoke reports one unjournaled SQL file; schema truth remains CR-2.
+
+**Known failing gate:** `pnpm audit --prod --audit-level high` reported 32 advisories: 4 low, 17 moderate, 8 high, 3 critical. High/critical findings include the pinned Next.js version and transitive packages. CI deliberately fails on high/critical advisories; compatible dependency fixes require a separate tested change. The new GitHub workflow has not run remotely because the branch was not pushed.
+
+**Owner-only and rollback:** Confirm Cloudflare's repository, branch, root `/pawbangla-clean/`, commands, and deployed SHA before merge. Verify staging D1/Firebase/Supabase/Resend separately; no production credentials were used here. Choose a repository license before adding a LICENSE file. Before merge, abandoning `repair/phase-01` restores the previous tracked layout; after merge, revert its commits from Git history and verify the Cloudflare root before redeploying. No production DB/storage operations, emails, push, or deployment occurred. Suggested commit message for final documentation: `Document Phase 01 evidence and remaining release blockers`.
+
+**Next phase:** resolve CR-2 schema truth on an isolated D1 copy, then address adoption/SOS/community loading and error states with API integration tests. Keep release blocked until the dependency advisory gate and owner-side configuration checks pass.
