@@ -1,6 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
 
 const first = readFileSync(new URL("../drizzle/0000_long_trish_tilby.sql", import.meta.url), "utf8");
@@ -92,4 +96,23 @@ test("legacy likes with ambiguous duplicate keys fail closed before unique index
     assert.throws(() => db.exec(third), /UNIQUE constraint failed/);
     assert.equal(db.prepare("SELECT COUNT(*) AS n FROM post_likes").get().n, 2);
   } finally { db.close(); }
+});
+
+test("read-only preflight reports legacy ledger conflict without printing user rows", () => {
+  const root = mkdtempSync(join(tmpdir(), "pawbangla-preflight-"));
+  const path = join(root, "legacy.sqlite");
+  const db = new DatabaseSync(path);
+  try {
+    db.exec(first); db.exec(legacyCommunity);
+    db.prepare("INSERT INTO community_posts (id, owner_id, pet_name, caption, photo_key, photo_type, created_at) VALUES (?,?,?,?,?,?,?)")
+      .run("private-id", "private-owner", "Test", "PRIVATE CAPTION", "private/key", "image/jpeg", 1);
+  } finally { db.close(); }
+  try {
+    const result = spawnSync(process.execPath, [fileURLToPath(new URL("../scripts/preflight-migrations.mjs", import.meta.url)), path], { encoding: "utf8" });
+    assert.equal(result.status, 2);
+    const report = JSON.parse(result.stdout);
+    assert.equal(report.communityLedgerConflict, true);
+    assert.equal(report.readyForUnattendedMigration, false);
+    assert.doesNotMatch(result.stdout, /PRIVATE CAPTION|private-owner|private\/key/);
+  } finally { rmSync(root, { recursive: true, force: true }); }
 });
