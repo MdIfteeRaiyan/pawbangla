@@ -26,7 +26,18 @@ const port = await new Promise((resolvePort, reject) => {
 const state = mkdtempSync(join(tmpdir(), 'pawbangla-auth-smoke-'));
 const base = `http://127.0.0.1:${port}`;
 const wrangler = resolve(root, 'node_modules/wrangler/bin/wrangler.js');
-const isolatedEnv = { ...process.env, CI: 'true', CLOUDFLARE_API_TOKEN: '', CF_API_TOKEN: '', PAWBANGLA_SUPABASE_SECRET_KEY: '', PAWBANGLA_RESEND_API_KEY: '', PAWBANGLA_FIREBASE_PROJECT_ID: '', PAWBANGLA_OWNER_UID: '', PAWBANGLA_REVIEWER_UIDS: '', WRANGLER_SEND_METRICS: 'false' };
+// Pass only OS process essentials. Never inherit a developer's Cloudflare,
+// Firebase, Supabase, Resend or other application credentials into test Workers.
+const osKeys = new Set(['PATH', 'Path', 'SystemRoot', 'WINDIR', 'TEMP', 'TMP', 'USERPROFILE', 'APPDATA', 'LOCALAPPDATA', 'HOME']);
+const isolatedEnv = {
+  ...Object.fromEntries(Object.entries(process.env).filter(([key]) => osKeys.has(key))),
+  CI: 'true',
+  PAWBANGLA_D1_DATABASE_ID: '00000000-0000-4000-8000-000000000001',
+  PAWBANGLA_D1_DATABASE_NAME: 'pawbangla-ci-fixture',
+  CLOUDFLARE_API_TOKEN: '',
+  CF_API_TOKEN: '',
+  WRANGLER_SEND_METRICS: 'false',
+};
 const migration = spawnSync(process.execPath, [wrangler, 'd1', 'migrations', 'apply', 'DB', '--local', '--config', config, '--persist-to', state], { cwd: state, env: isolatedEnv, input: 'y\n', encoding: 'utf8', timeout: 30000 });
 if (migration.status !== 0) {
   rmSync(state, { recursive: true, force: true });
