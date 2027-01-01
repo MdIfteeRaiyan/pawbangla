@@ -66,10 +66,17 @@ async function request(path, options) {
   return fetch(base + path, { signal: AbortSignal.timeout(5000), ...options });
 }
 
+async function expectStatus(path, status, options) {
+  const response = await request(path, options);
+  const body = await response.text();
+  assert.equal(response.status, status, `${path} returned ${response.status}; body: ${body.slice(0, 160)}; Worker diagnostic: ${diagnostic.slice(-1200)}`);
+  return response;
+}
+
 try {
   let ready = false;
   for (let attempt = 0; attempt < 80 && !exited; attempt++) {
-    try { const response = await request('/api/auth/config'); if (response.ok) { ready = true; break; } }
+    try { const response = await request('/api/auth/config'); await response.body?.cancel(); if (response.ok) { ready = true; break; } }
     catch { /* Worker is starting. */ }
     await new Promise(resolveWait => setTimeout(resolveWait, 250));
   }
@@ -79,15 +86,14 @@ try {
   const forged = await request('/api/me', { headers: { 'oai-authenticated-user-id': 'owner-uid', 'oai-authenticated-user-email': 'owner@example.invalid' } });
   assert.equal(forged.status, 200);
   assert.equal((await forged.json()).authenticated, false);
-  assert.equal((await request('/api/me')).status, 200);
+  await expectStatus('/api/me', 200);
   assert.equal((await (await request('/api/me')).json()).authenticated, false);
-  assert.equal((await request('/api/account')).status, 401);
-  assert.equal((await request('/api/admin/me', { headers: { 'oai-authenticated-user-id': 'owner-uid' } })).status, 403);
-  assert.equal((await request('/api/auth/session', { method: 'POST', headers: { Origin: 'https://evil.invalid', 'Content-Type': 'application/json' }, body: '{}' })).status, 403);
-  assert.equal((await request('/api/auth/session', { method: 'POST', headers: { Origin: base, 'Content-Type': 'application/json' }, body: '{}' })).status, 400);
-  assert.equal((await request('/api/auth/session', { method: 'POST', headers: { Origin: base, 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: 'not.a.token' }) })).status, 401);
-  const signOut = await request('/api/auth/session', { method: 'DELETE', headers: { Origin: base } });
-  assert.equal(signOut.status, 204);
+  await expectStatus('/api/account', 401);
+  await expectStatus('/api/admin/me', 403, { headers: { 'oai-authenticated-user-id': 'owner-uid' } });
+  await expectStatus('/api/auth/session', 403, { method: 'POST', headers: { Origin: 'https://evil.invalid', 'Content-Type': 'application/json' }, body: '{}' });
+  await expectStatus('/api/auth/session', 400, { method: 'POST', headers: { Origin: base, 'Content-Type': 'application/json' }, body: '{}' });
+  await expectStatus('/api/auth/session', 401, { method: 'POST', headers: { Origin: base, 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: 'not.a.token' }) });
+  const signOut = await expectStatus('/api/auth/session', 204, { method: 'DELETE', headers: { Origin: base } });
   assert.match(signOut.headers.get('set-cookie') ?? '', /__Host-pawbangla_session=;.*Max-Age=0/i);
   const directory = await request('/api/directory');
   if (directory.status !== 200) throw Error(`Directory returned ${directory.status}: ${(await directory.text()).slice(0, 160)}; Worker diagnostic: ${diagnostic.slice(-1200)}`);
