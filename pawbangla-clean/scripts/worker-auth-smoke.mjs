@@ -85,7 +85,9 @@ async function request(path, options) {
 }
 
 async function expectStatus(path, status, options) {
-  const response = await request(path, options);
+  let response;
+  try { response = await request(path, options); }
+  catch (error) { throw Error(`${path} did not complete: ${error instanceof Error ? error.message : 'request failed'}; Worker diagnostic: ${diagnostic.slice(-3000)}`); }
   const body = await response.text();
   assert.equal(response.status, status, `${path} returned ${response.status}; body: ${body.slice(0, 160)}; Worker diagnostic: ${diagnostic.slice(-1200)}`);
   return response;
