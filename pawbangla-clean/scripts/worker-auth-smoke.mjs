@@ -31,6 +31,7 @@ const child = spawn(process.execPath, [resolve(root, 'node_modules/wrangler/bin/
 let exited = false;
 let diagnostic = '';
 child.once('exit', () => { exited = true; });
+child.once('error', error => { exited = true; diagnostic = error.message; });
 for (const stream of [child.stdout, child.stderr]) stream.on('data', chunk => { diagnostic = (diagnostic + chunk.toString()).slice(-1500); });
 
 async function request(path, options) {
@@ -63,5 +64,6 @@ try {
   console.log('worker_auth_smoke=passed synthetic_local_only');
 } finally {
   child.kill();
+  if (!exited) await Promise.race([new Promise(resolveExit => child.once('exit', resolveExit)), new Promise(resolveWait => setTimeout(resolveWait, 2000))]);
   if (resolve(state).startsWith(resolve(tmpdir()) + sep) && state.includes('pawbangla-auth-smoke-')) rmSync(state, { recursive: true, force: true });
 }

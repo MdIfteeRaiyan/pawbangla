@@ -1,6 +1,6 @@
 import { ensureReviewerNotificationTable, reviewerMailConfigured, sendQueuedReviewerNotices } from "../../_reviewer-mail";
 import { databaseRuntime } from "../../_db";
-import { json, requireReviewer } from "../../_lib";
+import { json, requireReviewer, sameOrigin } from "../../_lib";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +17,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  if (!sameOrigin(request)) return json({ error: "Request origin could not be verified." }, 403);
   if (!(await requireReviewer())) return json({ error: "Reviewer access required." }, 403);
   try {
     const { db } = databaseRuntime();

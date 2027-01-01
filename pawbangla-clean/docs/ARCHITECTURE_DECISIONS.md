@@ -35,3 +35,11 @@ Move Next to the patched 16.4.5 release while retaining the pinned React, Vinext
 ## ADR-7: Forward migration over retrospective ledger repair
 
 The unjournaled `0001` is valid on a fresh SQLite database but fails when runtime DDL already created `community_posts`. Do not insert a journal row or edit applied migration history to quiet CI. `MIGRATION_FORWARD_PLAN.md` records the live-schema inventory, backup, compatibility migration and rehearsal needed before production. The integrity gate intentionally stays blocked.
+
+## ADR-8: Phase 02 identity and session boundary
+
+Firebase RS256/JWKS verification remains the sole production identity source. The session uses the verified Firebase ID token in a short-lived `__Host-` HttpOnly cookie; the former cookie name is cleared on sign-in and sign-out. Reviewer and owner authority now requires configured Firebase UIDs instead of matching email addresses. Missing role UIDs fail closed, so owner configuration must precede deployment. Sensitive account deletion also requires a token whose `auth_time` is within five minutes. See `AUTH_ARCHITECTURE.md` for revocation and cross-service deletion limits.
+
+## ADR-9: Separate release branch
+
+Continue local work on `repair/phase-01`. The eventual remote branch proposed by the owner is `release/pawbangla-next`, separate from production `main`. No push, merge, Cloudflare production setting change or deployment occurs in Phase 02. The migration and live-environment gates remain blocked.

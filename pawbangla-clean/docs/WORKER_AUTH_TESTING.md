@@ -1,0 +1,13 @@
+# Worker authentication test path
+
+## Windows observation
+
+In a clean Windows worktree on Node 26.15.1, frozen pnpm installation completed but the pinned `workerd` postinstall validator exited with decimal status `3221225781` (`0xC0000135`). Starting local Wrangler then exited with `write EOF` before an HTTP server became available. The configuration selected a **local** D1 binding; no production Worker or database was contacted.
+
+The status indicates a missing DLL, but this session did not identify the exact dependency. The standard `vcruntime140.dll` and `msvcp140.dll` were not present in the inspected `System32` paths; only CLR-specific variants appeared. This makes a missing Visual C++ runtime a plausible cause, not a confirmed diagnosis. [Microsoft's loader guidance](https://learn.microsoft.com/en-us/cpp/build/troubleshooting-c-cpp-isolated-applications-and-side-by-side-assemblies) explains missing-DLL failures; [Microsoft's supported redistributable page](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/) lists the current x64 installer. Installing or changing system software is an owner decision and was not done here. A `wsl --list` check did not complete, so WSL availability is unverified.
+
+## Reproducible Linux path
+
+The `worker-auth-smoke` CI job uses the pinned Node/pnpm versions, a compile-only synthetic D1 identifier, and no secrets. After building, `scripts/worker-auth-smoke.mjs` starts `wrangler dev --local` with temporary isolated state. It checks missing Firebase configuration, forged identity headers, anonymous account/admin access, invalid Origin, malformed/invalid session tokens, and sign-out cookie clearing over HTTP. It refuses to run if local environment files are present. It does not create users, send email, write production data or deploy.
+
+This job is independent of the existing migration-integrity job, which must remain red until the Phase 03 forward migration is prepared. Remote GitHub CI has not run because this branch has not been pushed. Until the Linux job or an isolated staging Worker runs successfully, Worker API integration is **unverified**; unit and mocked browser tests must not be described as live Worker integration.

@@ -55,3 +55,11 @@ test("signed-out and stale account sessions keep deletion disabled on mobile", a
   await expect(page.getByRole("link", { name: "Sign in again to confirm" })).toBeVisible();
   await expect(page.getByRole("checkbox")).toBeDisabled();
 });
+
+test("signed-out visitors are gated before community form entry", async ({ page }) => {
+  await page.route("**/api/me", route => route.fulfill({ json: { authenticated: false } }));
+  await page.goto("/pawbangla.html?space=share-photo");
+  await expect(page.getByRole("link", { name: "Sign in to continue" })).toBeVisible();
+  await expect(page.locator("#communityForm")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Sign in to continue" })).toHaveAttribute("href", "/login.html?return_to=%2Fshare-photo");
+});
