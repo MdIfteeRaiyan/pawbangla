@@ -27,3 +27,11 @@ The fictional adoption gallery, script, and eight profile photos were removed fr
 ## Unresolved
 
 The companion detailed code audit was referenced but not supplied. Current Cloudflare build settings, D1 state, Firebase project, Supabase bucket privacy, Resend delivery, and backup capability were not accessible. No architecture claim about their production state is a pass.
+
+## ADR-6: Phase 01B dependency remediation
+
+Move Next to the patched 16.4.5 release while retaining the pinned React, Vinext, Vite and Cloudflare plugin lines. Move the connector-only Zod dependency to 4.6.6 and use its v3 compatibility import in the preview protocol. Remove unused Recharts and its chart wrapper. Pin patched transitive browserslist, source-map-js and Sharp in the lockfile. The exact advisory inventory and remaining low/moderate issues are in `DEPENDENCY_ADVISORIES.md`. A detached clean install, typecheck, build and static browser smoke passed locally; remote CI and Worker API integration remain open. No audit rule is suppressed.
+
+## ADR-7: Forward migration over retrospective ledger repair
+
+The unjournaled `0001` is valid on a fresh SQLite database but fails when runtime DDL already created `community_posts`. Do not insert a journal row or edit applied migration history to quiet CI. `MIGRATION_FORWARD_PLAN.md` records the live-schema inventory, backup, compatibility migration and rehearsal needed before production. The integrity gate intentionally stays blocked.
