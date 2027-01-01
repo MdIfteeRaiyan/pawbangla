@@ -27,6 +27,8 @@ test("unavailable Firebase config fails closed with ordinary user copy", async (
   await expect(page.getByText("Sign-in is temporarily unavailable. Please try again later.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeDisabled();
   await expect(page.getByRole("button", { name: "Continue with Google" })).toBeDisabled();
+  await expect(page.getByLabel("Email address")).toBeDisabled();
+  await expect(page.getByLabel("Password")).toBeDisabled();
   await expect(page.locator("body")).not.toContainText("Firebase is not configured");
   await page.screenshot({ path: "test-results/phase02-login-desktop.png", fullPage: true });
 });
@@ -62,4 +64,16 @@ test("signed-out visitors are gated before community form entry", async ({ page 
   await expect(page.getByRole("link", { name: "Sign in to continue" })).toBeVisible();
   await expect(page.locator("#communityForm")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Sign in to continue" })).toHaveAttribute("href", "/login.html?return_to=%2Fshare-photo");
+});
+
+test("account sign-out clears the Worker session before leaving", async ({ page }) => {
+  let cleared = 0;
+  await page.route("**/api/auth/config", route => route.fulfill({ json: { configured: true, config: { apiKey: "fake", authDomain: "example.invalid", projectId: "synthetic-test-project", appId: "fake" } } }));
+  await page.route("**/api/account", route => route.fulfill({ json: { exists: false, email: "member@example.invalid" } }));
+  await page.route("**/api/auth/session", route => { if (route.request().method() === "DELETE") cleared++; return route.fulfill({ status: 204 }); });
+  await page.goto("/account-setup.html");
+  await expect(page.getByText("Signed in as member@example.invalid")).toBeVisible();
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.waitForURL("**/");
+  expect(cleared).toBe(1);
 });

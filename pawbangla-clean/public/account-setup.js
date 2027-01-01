@@ -38,7 +38,7 @@ signOutButton.addEventListener('click', async () => {
   try {
     const response = await fetch('/api/auth/session', { method: 'DELETE', credentials: 'same-origin' });
     if (!response.ok) throw Error('Server sign-out failed');
-    if (firebaseAuth) await signOut(firebaseAuth).catch(() => {});
+    if (firebaseAuth) await signOut(firebaseAuth);
     location.replace('/');
   } catch {
     status.textContent = 'Could not sign out. Please retry.';

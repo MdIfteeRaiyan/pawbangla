@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
-import { mkdtempSync, rmSync, existsSync } from 'node:fs';
+import { mkdtempSync, rmSync, existsSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,6 +13,8 @@ for (const name of ['.dev.vars', '.env', '.env.local']) {
 }
 const config = resolve(root, 'dist/server/wrangler.json');
 if (!existsSync(config)) throw Error('Build the synthetic Worker before running auth smoke');
+const builtConfig = JSON.parse(readFileSync(config, 'utf8'));
+if ((builtConfig.d1_databases ?? []).some(database => !/^00000000-0000-4000-8000-00000000000[01]$/.test(database.database_id))) throw Error('Worker smoke requires a synthetic D1 identifier');
 const port = await new Promise((resolvePort, reject) => {
   const server = createServer();
   server.once('error', reject);
@@ -25,7 +27,7 @@ const state = mkdtempSync(join(tmpdir(), 'pawbangla-auth-smoke-'));
 const base = `http://127.0.0.1:${port}`;
 const child = spawn(process.execPath, [resolve(root, 'node_modules/wrangler/bin/wrangler.js'), 'dev', '--config', config, '--local', '--persist-to', state, '--ip', '127.0.0.1', '--port', String(port), '--inspector-port', '0'], {
   cwd: state,
-  env: { ...process.env, CLOUDFLARE_API_TOKEN: '', CF_API_TOKEN: '', WRANGLER_SEND_METRICS: 'false' },
+  env: { ...process.env, CLOUDFLARE_API_TOKEN: '', CF_API_TOKEN: '', PAWBANGLA_SUPABASE_SECRET_KEY: '', PAWBANGLA_RESEND_API_KEY: '', PAWBANGLA_FIREBASE_PROJECT_ID: '', PAWBANGLA_OWNER_UID: '', PAWBANGLA_REVIEWER_UIDS: '', WRANGLER_SEND_METRICS: 'false' },
   stdio: ['ignore', 'pipe', 'pipe'],
 });
 let exited = false;
@@ -45,7 +47,7 @@ try {
     catch { /* Worker is starting. */ }
     await new Promise(resolveWait => setTimeout(resolveWait, 250));
   }
-  if (!ready) throw Error(`Local Worker did not start: ${diagnostic.replace(/\s+/g, ' ').slice(-400)}`);
+  if (!ready) throw Error(/write EOF/.test(diagnostic) ? 'Local Worker did not start: Wrangler reported write EOF' : 'Local Worker did not reach HTTP readiness; inspect local Wrangler diagnostics');
   const configResponse = await request('/api/auth/config');
   assert.deepEqual(await configResponse.json(), { configured: false, config: null });
   const forged = await request('/api/me', { headers: { 'oai-authenticated-user-id': 'owner-uid', 'oai-authenticated-user-email': 'owner@example.invalid' } });

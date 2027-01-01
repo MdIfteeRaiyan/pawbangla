@@ -91,6 +91,8 @@ try {
 } catch {
   say('unavailable', true);
   controls.forEach(control => { control.disabled = true; });
+  email.disabled = true;
+  password.disabled = true;
 }
 
 if (auth) {
