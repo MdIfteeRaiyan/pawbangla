@@ -60,7 +60,7 @@ let exited = false;
 let diagnostic = '';
 child.once('exit', () => { exited = true; });
 child.once('error', error => { exited = true; diagnostic = error.message; });
-for (const stream of [child.stdout, child.stderr]) stream.on('data', chunk => { diagnostic = (diagnostic + chunk.toString()).slice(-1500); });
+for (const stream of [child.stdout, child.stderr]) stream.on('data', chunk => { diagnostic = (diagnostic + chunk.toString()).slice(-12000); });
 
 async function request(path, options) {
   return fetch(base + path, { signal: AbortSignal.timeout(5000), ...options });
@@ -96,7 +96,17 @@ try {
   const signOut = await expectStatus('/api/auth/session', 204, { method: 'DELETE', headers: { Origin: base } });
   assert.match(signOut.headers.get('set-cookie') ?? '', /__Host-pawbangla_session=;.*Max-Age=0/i);
   const directory = await request('/api/directory');
-  if (directory.status !== 200) throw Error(`Directory returned ${directory.status}: ${(await directory.text()).slice(0, 160)}; Worker diagnostic: ${diagnostic.slice(-1200)}`);
+  if (directory.status !== 200) {
+    const other = await Promise.all(['/api/adoptions', '/api/community', '/api/cat-alerts'].map(async path => {
+      const response = await request(path);
+      await response.body?.cancel();
+      return `${path}=${response.status}`;
+    }));
+    // Worker console output can arrive after the HTTP response reaches this process.
+    await new Promise(resolveWait => setTimeout(resolveWait, 250));
+    const serverErrors = diagnostic.split('\n').filter(line => /Directory D1 read failed|Database is not configured|D1_ERROR|no such table|error/i.test(line)).slice(-8).join(' | ');
+    throw Error(`Directory returned ${directory.status}: ${(await directory.text()).slice(0, 160)}; other APIs: ${other.join(', ')}; Worker errors: ${serverErrors || 'none captured'}`);
+  }
   const directoryData = await directory.json();
   assert.ok(Array.isArray(directoryData.listings));
   assert.ok(directoryData.listings.length > 0);
