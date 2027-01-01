@@ -4,8 +4,15 @@ import { databaseRuntime } from "../../_db";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  // Enrollment and delivery are paused; do not imply that a saved preference sends mail.
-  return json({ enrollmentPaused: true, emailDeliveryConfigured: false, subscribed: null });
+  const user = await requireUser();
+  if (!user) return json({ authenticated: false, subscribed: false, enrollmentPaused: true, emailDeliveryConfigured: false });
+  try {
+    const { db } = databaseRuntime();
+    await ensureCatAlertsTable(db);
+    const row = await db.prepare("SELECT owner_id FROM cat_alert_subscribers WHERE owner_id = ?")
+      .bind(user.userId).first();
+    return json({ authenticated: true, subscribed: Boolean(row), email: user.email, enrollmentPaused: true, emailDeliveryConfigured: false });
+  } catch { return json({ error: "Email alert settings are temporarily unavailable." }, 503); }
 }
 
 export async function POST(request: Request) {

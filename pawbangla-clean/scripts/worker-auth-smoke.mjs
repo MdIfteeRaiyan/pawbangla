@@ -85,12 +85,25 @@ async function request(path, options) {
 }
 
 async function expectStatus(path, status, options) {
-  let response;
-  try { response = await request(path, options); }
-  catch (error) { throw Error(`${path} did not complete: ${error instanceof Error ? error.message : 'request failed'}; Worker diagnostic: ${diagnostic.slice(-3000)}`); }
-  const body = await response.text();
-  assert.equal(response.status, status, `${path} returned ${response.status}; body: ${body.slice(0, 160)}; Worker diagnostic: ${diagnostic.slice(-1200)}`);
-  return response;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    let response;
+    try { response = await request(path, options); }
+    catch (error) {
+      if (attempt < 2 && error instanceof Error && /timeout|fetch failed/i.test(error.message)) {
+        console.warn(`worker_dev_request_retry=${path} attempt=${attempt + 1} reason=transport`);
+        continue;
+      }
+      throw Error(`${path} did not complete: ${error instanceof Error ? error.message : 'request failed'}; Worker diagnostic: ${diagnostic.slice(-3000)}`);
+    }
+    const body = await response.text();
+    if (attempt < 2 && response.status === 503 && body.startsWith('Your worker restarted mid-request.')) {
+      console.warn(`worker_dev_request_retry=${path} attempt=${attempt + 1} reason=wrangler_restart`);
+      continue;
+    }
+    assert.equal(response.status, status, `${path} returned ${response.status}; body: ${body.slice(0, 160)}; Worker diagnostic: ${diagnostic.slice(-1200)}`);
+    return response;
+  }
+  throw Error(`${path} did not complete after local Worker restarts`);
 }
 
 try {
@@ -112,7 +125,7 @@ try {
   await expectStatus('/api/cat-alerts/mine', 401);
   await expectStatus('/api/cat-alerts/approved-synthetic', 401, { method: 'PATCH', headers: { Origin: base, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'resolve' }) });
   await expectStatus('/api/identity-check', 401, { method: 'POST', headers: { Origin: base, 'Content-Type': 'application/json' }, body: '{}' });
-  await expectStatus('/api/cat-alerts/subscription', 200, { signal: AbortSignal.timeout(20000) });
+  await expectStatus('/api/cat-alerts/subscription', 200);
   await expectStatus('/api/cat-alerts/subscription', 401, { method: 'POST', headers: { Origin: base, 'Content-Type': 'application/json' }, body: '{}' });
   await expectStatus('/api/admin/me', 403, { headers: { 'oai-authenticated-user-id': 'owner-uid' } });
   await expectStatus('/api/auth/session', 403, { method: 'POST', headers: { Origin: 'https://evil.invalid', 'Content-Type': 'application/json' }, body: '{}' });
