@@ -123,6 +123,8 @@ try {
   assert.equal((await (await request('/api/me')).json()).authenticated, false);
   await expectStatus('/api/account', 401);
   await expectStatus('/api/cat-alerts/mine', 401);
+  await expectStatus('/api/adoptions/mine', 401);
+  await expectStatus('/api/community/mine', 401);
   await expectStatus('/api/cat-alerts/approved-synthetic', 401, { method: 'PATCH', headers: { Origin: base, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'resolve' }) });
   await expectStatus('/api/identity-check', 401, { method: 'POST', headers: { Origin: base, 'Content-Type': 'application/json' }, body: '{}' });
   await expectStatus('/api/cat-alerts/subscription', 200);
@@ -153,6 +155,7 @@ try {
   assert.equal(adoption.status, 200);
   assert.deepEqual(await adoption.json(), { listings: [], identityChecked: false });
   await expectStatus('/api/adoptions/hidden-adoption/image', 404);
+  await expectStatus('/api/adoptions/hidden-adoption', 404);
   const community = await request('/api/community');
   assert.equal(community.status, 200);
   assert.deepEqual(await community.json(), { posts: [] });
