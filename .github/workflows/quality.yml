@@ -49,3 +49,28 @@ jobs:
         run: pnpm run test:browser
       - name: Dependency advisory gate
         run: pnpm audit --prod --audit-level high
+
+  worker-auth-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: pawbangla-clean
+    env:
+      PAWBANGLA_D1_DATABASE_ID: 00000000-0000-4000-8000-000000000001
+      PAWBANGLA_D1_DATABASE_NAME: pawbangla-ci-fixture
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: pawbangla-clean/.node-version
+      - name: Install pinned pnpm
+        run: npm install --global pnpm@10.34.11
+      - name: Clean deterministic install
+        run: pnpm install --frozen-lockfile
+      - name: Build with synthetic bindings
+        run: pnpm run build
+      - name: Isolated local Worker auth requests
+        run: pnpm run test:worker-auth

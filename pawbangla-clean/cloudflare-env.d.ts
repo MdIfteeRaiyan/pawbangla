@@ -3,6 +3,8 @@ declare namespace Cloudflare {
     DB?: D1Database;
     PAWBANGLA_REVIEWER_EMAILS?: string;
     PAWBANGLA_OWNER_EMAIL?: string;
+    PAWBANGLA_OWNER_UID?: string;
+    PAWBANGLA_REVIEWER_UIDS?: string;
     PAWBANGLA_FIREBASE_API_KEY?: string;
     PAWBANGLA_FIREBASE_AUTH_DOMAIN?: string;
     PAWBANGLA_FIREBASE_PROJECT_ID?: string;

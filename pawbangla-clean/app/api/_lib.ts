@@ -1,5 +1,7 @@
 import { env } from "cloudflare:workers";
 import { getAuthenticatedUser } from "../firebase-auth";
+import { hasPrivilegedUid, isOwnerUid } from "../auth-policy.mjs";
+import { sameOriginRequest } from "../origin-policy.mjs";
 
 export function json(data: unknown, status = 200) {
   return Response.json(data, {
@@ -295,30 +297,18 @@ export async function requireUser() {
 
 export async function requireReviewer() {
   const user = await getAuthenticatedUser();
-  const allowlist = (env.PAWBANGLA_REVIEWER_EMAILS ?? "")
-    .split(",")
-    .map((value) => value.trim().toLowerCase())
-    .filter(Boolean);
-  const ownerEmail = (env.PAWBANGLA_OWNER_EMAIL ?? "").trim().toLowerCase();
-  if (ownerEmail) allowlist.push(ownerEmail);
-  if (!user || !allowlist.includes(user.email.toLowerCase())) return null;
+  if (!user || !hasPrivilegedUid(user.userId, env.PAWBANGLA_OWNER_UID, env.PAWBANGLA_REVIEWER_UIDS)) return null;
   return user;
 }
 
 export async function requireOwner() {
   const user = await getAuthenticatedUser();
-  const ownerEmail = (env.PAWBANGLA_OWNER_EMAIL ?? "").trim().toLowerCase();
-  if (!user || !ownerEmail || user.email.toLowerCase() !== ownerEmail) return null;
+  if (!user || !isOwnerUid(user.userId, env.PAWBANGLA_OWNER_UID)) return null;
   return user;
 }
 
 export function sameOrigin(request: Request) {
-  const origin = request.headers.get("origin");
-  try {
-    return Boolean(origin) && new URL(origin!).origin === new URL(request.url).origin;
-  } catch {
-    return false;
-  }
+  return sameOriginRequest(request);
 }
 
 export function blockedSaleText(value: string) {

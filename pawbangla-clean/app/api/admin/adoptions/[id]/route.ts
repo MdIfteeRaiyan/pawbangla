@@ -1,4 +1,5 @@
 import { ensureIdentityChecksTable, json, requireReviewer, runtime, sameOrigin } from "../../../_lib";
+import { mayReviewRecord } from "../../../../auth-policy.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +19,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
       .bind(id)
       .first<{ photo_key: string; owner_id: string }>();
     if (!row) return json({ error: "This listing is no longer awaiting review." }, 404);
+    if (!mayReviewRecord(reviewer.userId, row.owner_id)) return json({ error: "A different reviewer must handle your own listing." }, 403);
     if (action === "approve") {
       const identityChecked = await db.prepare("SELECT user_id FROM identity_checks WHERE user_id = ? AND status = 'verified'").bind(row.owner_id).first();
       if (!identityChecked) return json({ error: "The caretaker's original identity document must be checked in person before this adoption post can be published." }, 409);

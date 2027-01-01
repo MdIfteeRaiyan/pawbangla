@@ -19,6 +19,7 @@
     "test": "node --test tests/*.test.mjs",
     "test:migrations": "node --test tests/migration-scenarios.test.mjs && node scripts/check-migrations.mjs",
     "test:browser": "playwright test",
+    "test:worker-auth": "node scripts/worker-auth-smoke.mjs",
     "scan:secrets": "node scripts/scan-secrets.mjs --history",
     "db:generate": "drizzle-kit generate"
   },

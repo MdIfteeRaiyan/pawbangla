@@ -1,16 +1,18 @@
 import { ensureCatAlertsTable, ensureCommunityTable, ensureIdentityChecksTable, ensureMemberAccountsTable, ensurePostLikesTable, ensureSafetyReportsTable, json, requireUser, runtime, sameOrigin } from "../_lib";
+import { hasRecentAuthentication } from "../../auth-policy.mjs";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   const user = await requireUser();
-  return json({ authenticated: Boolean(user) });
+  return json({ authenticated: Boolean(user), email: user?.email ?? null, recentAuthentication: Boolean(user && hasRecentAuthentication(user.authTime)) });
 }
 
 export async function DELETE(request: Request) {
   if (!sameOrigin(request)) return json({ error: "Request origin could not be verified." }, 403);
   const user = await requireUser();
   if (!user) return json({ error: "Sign in with the same PawBangla account to request data deletion." }, 401);
+  if (!hasRecentAuthentication(user.authTime)) return json({ error: "Sign in again before deleting account data.", code: "RECENT_SIGN_IN_REQUIRED" }, 403);
   try {
     const { db, bucket } = runtime();
     await Promise.all([ensureCommunityTable(db), ensureCatAlertsTable(db), ensureIdentityChecksTable(db), ensureMemberAccountsTable(db), ensurePostLikesTable(db), ensureSafetyReportsTable(db)]);
