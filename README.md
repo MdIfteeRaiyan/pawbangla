@@ -6,7 +6,7 @@ PawBangla is a Bangladesh-first pet welfare project: free rehoming, clinic and s
 
 The only tracked app source is [`pawbangla-clean/`](pawbangla-clean/). The former `pawbangla/` tree was retired on the repair branch after comparing all tracked paths and migrating its database-only route behavior. Its history remains recoverable in Git. Local untracked folders inside the retired path were left untouched.
 
-An earlier owner screenshot of Cloudflare Workers Builds showed production branch `main`, root `/pawbangla-clean/`, build `pnpm run build`, and deploy `pnpm run deploy:cloudflare`. **The current dashboard setting and production cutover are not verified.** Before merging or deploying, the owner must confirm repository, branch, root, build/deploy commands, and latest deployment SHA in Workers & Pages → Worker → Settings → Builds. Do not change that root to the repository root without a separate reviewed migration.
+The owner confirmed the Cloudflare Workers Builds settings on 1 January 2027: repository `MdIfteeRaiyan/pawbangla`, production branch `main`, preview-branch builds disabled, root `/pawbangla-clean/`, build `pnpm run build`, and deploy `pnpm run deploy:cloudflare`. The production deployment SHA and database state have not been verified. Do not change the root or deploy this repair branch without a separate reviewed cutover.
 
 ## Local checks
 
