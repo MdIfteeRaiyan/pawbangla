@@ -1,6 +1,6 @@
 // Run only in an isolated checkout with a compile-only D1 binding and no .dev.vars.
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:net';
 import { mkdtempSync, rmSync, existsSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -25,9 +25,22 @@ const port = await new Promise((resolvePort, reject) => {
 });
 const state = mkdtempSync(join(tmpdir(), 'pawbangla-auth-smoke-'));
 const base = `http://127.0.0.1:${port}`;
+const wrangler = resolve(root, 'node_modules/wrangler/bin/wrangler.js');
+const isolatedEnv = { ...process.env, CI: 'true', CLOUDFLARE_API_TOKEN: '', CF_API_TOKEN: '', PAWBANGLA_SUPABASE_SECRET_KEY: '', PAWBANGLA_RESEND_API_KEY: '', PAWBANGLA_FIREBASE_PROJECT_ID: '', PAWBANGLA_OWNER_UID: '', PAWBANGLA_REVIEWER_UIDS: '', WRANGLER_SEND_METRICS: 'false' };
+const migration = spawnSync(process.execPath, [wrangler, 'd1', 'migrations', 'apply', 'DB', '--local', '--config', config, '--persist-to', state], { cwd: state, env: isolatedEnv, input: 'y\n', encoding: 'utf8', timeout: 30000 });
+if (migration.status !== 0) {
+  rmSync(state, { recursive: true, force: true });
+  throw Error('Synthetic local D1 migrations did not apply; inspect isolated Wrangler diagnostics');
+}
+const seedSql = "INSERT INTO directory_listing_overrides (listing_id,address,division,coverage,service_type,source_url,source_label,maps_url,last_checked_date,verification_status,active,updated_at,updated_by) VALUES ('cvasu-veterinary-hospital-khulshi','synthetic','Chattogram','Khulshi','clinic','https://example.invalid','synthetic','https://example.invalid','2027-01-01','unverified',0,1,'synthetic');";
+const seed = spawnSync(process.execPath, [wrangler, 'd1', 'execute', 'DB', '--local', '--config', config, '--persist-to', state, '--yes', '--command', seedSql], { cwd: state, env: isolatedEnv, encoding: 'utf8', timeout: 30000 });
+if (seed.status !== 0) {
+  rmSync(state, { recursive: true, force: true });
+  throw Error('Synthetic local D1 fixture did not load');
+}
 const child = spawn(process.execPath, [resolve(root, 'node_modules/wrangler/bin/wrangler.js'), 'dev', '--config', config, '--local', '--persist-to', state, '--ip', '127.0.0.1', '--port', String(port), '--inspector-port', '0'], {
   cwd: state,
-  env: { ...process.env, CLOUDFLARE_API_TOKEN: '', CF_API_TOKEN: '', PAWBANGLA_SUPABASE_SECRET_KEY: '', PAWBANGLA_RESEND_API_KEY: '', PAWBANGLA_FIREBASE_PROJECT_ID: '', PAWBANGLA_OWNER_UID: '', PAWBANGLA_REVIEWER_UIDS: '', WRANGLER_SEND_METRICS: 'false' },
+  env: isolatedEnv,
   stdio: ['ignore', 'pipe', 'pipe'],
 });
 let exited = false;
@@ -63,6 +76,21 @@ try {
   const signOut = await request('/api/auth/session', { method: 'DELETE', headers: { Origin: base } });
   assert.equal(signOut.status, 204);
   assert.match(signOut.headers.get('set-cookie') ?? '', /__Host-pawbangla_session=;.*Max-Age=0/i);
+  const directory = await request('/api/directory');
+  assert.equal(directory.status, 200);
+  const directoryData = await directory.json();
+  assert.ok(Array.isArray(directoryData.listings));
+  assert.ok(directoryData.listings.length > 0);
+  assert.ok(!directoryData.listings.some(listing => listing.id === 'cvasu-veterinary-hospital-khulshi'));
+  const adoption = await request('/api/adoptions');
+  assert.equal(adoption.status, 200);
+  assert.deepEqual(await adoption.json(), { listings: [], identityChecked: false });
+  const community = await request('/api/community');
+  assert.equal(community.status, 200);
+  assert.deepEqual(await community.json(), { posts: [] });
+  const sos = await request('/api/cat-alerts');
+  assert.equal(sos.status, 200);
+  assert.deepEqual(await sos.json(), { alerts: [] });
   console.log('worker_auth_smoke=passed synthetic_local_only');
 } finally {
   child.kill();

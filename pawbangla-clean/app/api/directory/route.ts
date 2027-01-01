@@ -22,6 +22,6 @@ export async function GET() {
     });
     return json({ listings, sourceReviewedDate: DIRECTORY_LAST_SOURCE_REVIEWED });
   } catch {
-    return json({ listings: DIRECTORY_LISTINGS, sourceReviewedDate: DIRECTORY_LAST_SOURCE_REVIEWED });
+    return json({ error: "Directory listings are temporarily unavailable." }, 503);
   }
 }

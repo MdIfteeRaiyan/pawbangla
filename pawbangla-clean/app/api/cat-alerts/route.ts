@@ -16,7 +16,7 @@ export async function GET() {
       FROM cat_alerts WHERE status = 'approved' AND resolved_at IS NULL AND created_at > ?
       ORDER BY approved_at DESC LIMIT 40`).bind(Date.now() - 7 * 24 * 60 * 60 * 1000).all();
     const alerts = (result.results ?? []).map((row: Record<string, unknown>) => {
-      const { ownerId, ...publicRow } = row;
+      const { ownerId, photoKey, ...publicRow } = row;
       // Keep the exact submitted pin for the private review queue, but expose
       // only an area-level location to public alert readers.
       const latitude = row.latitude == null ? null : Math.round(Number(row.latitude) * 100) / 100;
@@ -26,7 +26,7 @@ export async function GET() {
         latitude,
         longitude,
         canResolve: Boolean(user && ownerId === user.userId),
-        photoUrl: row.photoKey ? `/api/cat-alerts/${encodeURIComponent(String(row.id))}/image` : null,
+        photoUrl: photoKey ? `/api/cat-alerts/${encodeURIComponent(String(row.id))}/image` : null,
         mapUrl: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(latitude != null && longitude != null ? `${latitude},${longitude}` : [row.location, row.landmark].filter(Boolean).join(", "))}`,
       };
     });

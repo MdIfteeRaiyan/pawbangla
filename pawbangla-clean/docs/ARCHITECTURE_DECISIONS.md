@@ -43,3 +43,7 @@ Firebase RS256/JWKS verification remains the sole production identity source. Th
 ## ADR-9: Separate release branch
 
 Continue local work on `repair/phase-01`. The eventual remote branch proposed by the owner is `release/pawbangla-next`, separate from production `main`. No push, merge, Cloudflare production setting change or deployment occurs in Phase 02. The migration and live-environment gates remain blocked.
+
+## ADR-10: Phase 03 forward-only D1 baseline
+
+`drizzle/` SQL is the deployment source; `db/schema.ts` mirrors eleven tables for typed development. The repository journal now records 0000, 0001 and new additive 0002, while Cloudflare's independent `d1_migrations` ledger must be inspected separately. Runtime DDL remains until an actual existing D1 schema is inventoried, backed up and upgraded. `scripts/preflight-migrations.mjs` rejects duplicate likes, incompatible columns and a runtime-created community table absent from the Cloudflare ledger. A fresh local migration and synthetic SQLite preservation/recovery pass do not establish production compatibility. `MIGRATION_FORWARD_PLAN.md` is the controlled cutover sequence.
