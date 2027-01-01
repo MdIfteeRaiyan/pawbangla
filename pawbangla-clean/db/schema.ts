@@ -129,3 +129,15 @@ export const reviewerNotificationQueue = sqliteTable("reviewer_notification_queu
   sentAt: integer("sent_at"), lastError: text("last_error"),
 }, table => [uniqueIndex("reviewer_notification_queue_event_item_recipient_unique").on(table.eventType, table.itemId, table.recipient),
   index("reviewer_notification_queue_status_idx").on(table.status, table.createdAt)]);
+
+export const moderationEvents = sqliteTable("moderation_events", {
+  id: text("id").primaryKey(), targetType: text("target_type").notNull(),
+  targetId: text("target_id").notNull(), actorId: text("actor_id").notNull(),
+  fromStatus: text("from_status").notNull(), toStatus: text("to_status").notNull(),
+  reason: text("reason").notNull(), createdAt: integer("created_at").notNull(),
+}, table => [index("moderation_events_target_idx").on(table.targetType, table.targetId, table.createdAt)]);
+
+export const accountDeletions = sqliteTable("account_deletions", {
+  userId: text("user_id").primaryKey(), status: text("status").notNull(),
+  requestedAt: integer("requested_at").notNull(), completedAt: integer("completed_at"),
+});

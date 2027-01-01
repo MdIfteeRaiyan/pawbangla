@@ -51,6 +51,24 @@ if (seed.status !== 0) {
   rmSync(state, { recursive: true, force: true });
   throw Error('Synthetic local D1 fixture did not load');
 }
+const alertSeedSql = `INSERT INTO cat_alerts (id, owner_id, report_type, cat_description, event_time, location, landmark, latitude, longitude, details, contact_phone, photo_key, status, created_at, approved_at)
+  VALUES ('approved-synthetic', 'member-synthetic', 'lost', 'Synthetic pet', '2027-01-01', 'Test area', 'private landmark', 23.123456, 90.123456, 'Synthetic approved description', '01700000000', 'private/photo/key', 'approved', ${Date.now()}, ${Date.now()}),
+  ('pending-synthetic', 'member-synthetic', 'lost', 'Pending pet', '2027-01-01', 'Test area', 'private landmark', 23.123456, 90.123456, 'Private pending description', '01700000000', NULL, 'pending', ${Date.now()}, NULL),
+  ('hidden-synthetic', 'member-synthetic', 'lost', 'Hidden pet', '2027-01-01', 'Test area', 'private landmark', 23.123456, 90.123456, 'Private hidden description', '01700000000', NULL, 'hidden', ${Date.now()}, NULL);`;
+const alertSeed = spawnSync(process.execPath, [wrangler, 'd1', 'execute', 'DB', '--local', '--config', config, '--persist-to', state, '--yes', '--command', alertSeedSql], { cwd: state, env: isolatedEnv, encoding: 'utf8', timeout: 30000 });
+if (alertSeed.status !== 0) {
+  rmSync(state, { recursive: true, force: true });
+  throw Error('Synthetic SOS fixture did not load');
+}
+const privateMediaSql = `INSERT INTO adoptions (id, owner_id, caretaker_name, pet_name, species, area, details, photo_key, photo_type, status, created_at)
+  VALUES ('hidden-adoption', 'member-synthetic', 'Synthetic', 'Private pet', 'Dog', 'Private area', 'Private', 'private/adoption', 'image/jpeg', 'hidden', 1);
+  INSERT INTO community_posts (id, owner_id, pet_name, caption, photo_key, photo_type, status, created_at)
+  VALUES ('hidden-community', 'member-synthetic', 'Private pet', 'Private', 'private/community', 'image/jpeg', 'hidden', 1);`;
+const privateMediaSeed = spawnSync(process.execPath, [wrangler, 'd1', 'execute', 'DB', '--local', '--config', config, '--persist-to', state, '--yes', '--command', privateMediaSql], { cwd: state, env: isolatedEnv, encoding: 'utf8', timeout: 30000 });
+if (privateMediaSeed.status !== 0) {
+  rmSync(state, { recursive: true, force: true });
+  throw Error('Synthetic private media fixture did not load');
+}
 const child = spawn(process.execPath, [resolve(root, 'node_modules/wrangler/bin/wrangler.js'), 'dev', '--config', config, '--local', '--persist-to', state, '--ip', '127.0.0.1', '--port', String(port), '--inspector-port', '0'], {
   cwd: state,
   env: isolatedEnv,
@@ -89,6 +107,10 @@ try {
   await expectStatus('/api/me', 200);
   assert.equal((await (await request('/api/me')).json()).authenticated, false);
   await expectStatus('/api/account', 401);
+  await expectStatus('/api/cat-alerts/mine', 401);
+  await expectStatus('/api/cat-alerts/approved-synthetic', 401, { method: 'PATCH', headers: { Origin: base, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'resolve' }) });
+  await expectStatus('/api/identity-check', 401, { method: 'POST', headers: { Origin: base, 'Content-Type': 'application/json' }, body: '{}' });
+  await expectStatus('/api/cat-alerts/subscription', 401, { method: 'POST', headers: { Origin: base, 'Content-Type': 'application/json' }, body: '{}' });
   await expectStatus('/api/admin/me', 403, { headers: { 'oai-authenticated-user-id': 'owner-uid' } });
   await expectStatus('/api/auth/session', 403, { method: 'POST', headers: { Origin: 'https://evil.invalid', 'Content-Type': 'application/json' }, body: '{}' });
   await expectStatus('/api/auth/session', 400, { method: 'POST', headers: { Origin: base, 'Content-Type': 'application/json' }, body: '{}' });
@@ -114,12 +136,25 @@ try {
   const adoption = await request('/api/adoptions');
   assert.equal(adoption.status, 200);
   assert.deepEqual(await adoption.json(), { listings: [], identityChecked: false });
+  await expectStatus('/api/adoptions/hidden-adoption/image', 404);
   const community = await request('/api/community');
   assert.equal(community.status, 200);
   assert.deepEqual(await community.json(), { posts: [] });
+  await expectStatus('/api/community/hidden-community/image', 404);
   const sos = await request('/api/cat-alerts');
   assert.equal(sos.status, 200);
-  assert.deepEqual(await sos.json(), { alerts: [] });
+  const sosData = await sos.json();
+  assert.equal(sosData.alerts.length, 1);
+  assert.equal(sosData.alerts[0].id, 'approved-synthetic');
+  for (const privateField of ['ownerId', 'contactPhone', 'photoKey', 'landmark', 'details']) assert.ok(!(privateField in sosData.alerts[0]));
+  assert.equal(sosData.alerts[0].location, 'Bangladesh');
+  assert.equal(sosData.alerts[0].latitude, null);
+  assert.equal(sosData.alerts[0].longitude, null);
+  assert.ok(!JSON.stringify(sosData).includes('01700000000'));
+  await expectStatus('/api/cat-alerts/pending-synthetic/image', 404);
+  await expectStatus('/api/cat-alerts/hidden-synthetic/image', 404);
+  await expectStatus('/api/admin/cat-alerts', 403);
+  await expectStatus('/api/admin/cat-alerts/approved-synthetic', 403, { method: 'PATCH', headers: { Origin: base, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'hide', reason: 'Synthetic safety reason' }) });
   console.log('worker_auth_smoke=passed synthetic_local_only');
 } finally {
   child.kill();

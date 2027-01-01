@@ -12,6 +12,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ userI
   const action = String(body.action ?? "");
   const note = String(body.note ?? "").trim().slice(0, 500);
   if (!new Set(["verify", "reject"]).has(action) || note.length < 8) return json({ error: "Choose verify or reject and add a private review note." }, 400);
+  if (action === "verify") return json({ error: "Document verification is paused until the safeguarding process is approved." }, 503);
   try {
     const { userId } = await context.params;
     if (!mayReviewRecord(reviewer.userId, userId)) return json({ error: "A different reviewer must handle your own identity check." }, 403);

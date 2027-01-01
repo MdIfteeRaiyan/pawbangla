@@ -1,5 +1,6 @@
 import { ensureCatAlertsTable, json, requireUser, sameOrigin } from "../../_lib";
 import { databaseRuntime } from "../../_db";
+import { transitionModeratedPost } from "../../_moderation.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -14,10 +15,11 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     const { id } = await context.params;
     const { db } = databaseRuntime();
     await ensureCatAlertsTable(db);
-    const result = await db.prepare(`UPDATE cat_alerts SET resolved_at = ?
-      WHERE id = ? AND owner_id = ? AND status = 'approved' AND resolved_at IS NULL`)
-      .bind(Date.now(), id, user.userId).run();
-    if (!result.meta.changes) return json({ error: "This active alert could not be found." }, 404);
+    const owner = await db.prepare("SELECT owner_id FROM cat_alerts WHERE id = ? AND status = 'approved' AND resolved_at IS NULL")
+      .bind(id).first<{ owner_id: string }>();
+    if (!owner || owner.owner_id !== user.userId) return json({ error: "This active alert could not be found." }, 404);
+    const changed = await transitionModeratedPost(db, "cat-sos", id, user.userId, "approved", "resolved", "Reporter marked the pet alert resolved.");
+    if (!changed) return json({ error: "This active alert changed state. Refresh the page." }, 409);
     return json({ ok: true, status: "resolved" });
   } catch { return json({ error: "Could not close this alert." }, 503); }
 }

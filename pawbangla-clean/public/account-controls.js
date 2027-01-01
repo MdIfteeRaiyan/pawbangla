@@ -22,11 +22,13 @@ async function loadAccountState() {
     if (!response.ok) throw Error('Account status is temporarily unavailable. Reload and try again.');
     const data = await response.json();
     if (!data.authenticated) return lockDeletion('Sign in before deleting PawBangla data.');
+    if (data.deletionStatus === 'completed') return lockDeletion('PawBangla app data has been removed. Your Firebase sign-in identity still exists; contact the site owner for provider-account deletion.');
+    if (data.deletionStatus === 'processing') status.textContent = 'A previous deletion stopped partway through. Sign in again if needed, then retry to finish it.';
     if (!data.recentAuthentication) return lockDeletion(`Signed in as ${data.email}. Confirm your identity again to continue.`, true);
     recentAuthentication = true;
     signIn.hidden = true;
     check.disabled = false;
-    status.textContent = `Signed in as ${data.email}. Review the notice and confirm before continuing.`;
+    if (data.deletionStatus !== 'processing') status.textContent = `Signed in as ${data.email}. Review the notice and confirm before continuing.`;
   } catch {
     lockDeletion('Account status is temporarily unavailable. Reload and try again.');
   }

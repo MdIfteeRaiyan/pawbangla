@@ -14,13 +14,13 @@ export async function GET() {
                 whatsapp, created_at AS createdAt,
                 CASE WHEN checks.status = 'verified' THEN 1 ELSE 0 END AS identityChecked
          FROM adoptions LEFT JOIN identity_checks AS checks ON checks.user_id = adoptions.owner_id
-         WHERE adoptions.status IN ('pending', 'escalated')
-         ORDER BY CASE adoptions.status WHEN 'escalated' THEN 0 ELSE 1 END, created_at ASC LIMIT 100`,
+         WHERE adoptions.status IN ('pending', 'escalated', 'approved', 'hidden', 'rejected')
+         ORDER BY CASE adoptions.status WHEN 'pending' THEN 0 WHEN 'escalated' THEN 1 WHEN 'approved' THEN 2 ELSE 3 END, created_at DESC LIMIT 100`,
       )
       .all();
     const items = (result.results ?? []).map((row: Record<string, unknown>) => ({
       ...row,
-      photoUrl: `/api/admin/adoptions/${encodeURIComponent(String(row.id))}/image`,
+      photoUrl: row.status === "rejected" ? null : `/api/admin/adoptions/${encodeURIComponent(String(row.id))}/image`,
     }));
     return json({ items });
   } catch {

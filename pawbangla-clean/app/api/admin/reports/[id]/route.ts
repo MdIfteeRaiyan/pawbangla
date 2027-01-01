@@ -1,5 +1,7 @@
 import { ensureCatAlertsTable, ensureCommunityTable, ensureDirectoryOverridesTable, ensureSafetyReportsTable, json, requireReviewer, runtime, sameOrigin } from "../../../_lib";
 import { DIRECTORY_LISTINGS } from "../../../../directory-data";
+import { transitionModeratedPost } from "../../../_moderation.mjs";
+import { mayReviewRecord } from "../../../../auth-policy.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -14,15 +16,17 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   const action = String(body.action ?? "");
   const note = String(body.note ?? "").trim().slice(0, 500);
   if (action !== "hide" && action !== "update-listing" && action !== "unlist-listing" && !REPORT_STATUSES.has(action)) return json({ error: "Choose a valid report action." }, 400);
+  if (["hide", "resolved", "dismissed", "escalated"].includes(action) && note.length < 8) return json({ error: "Add a private reason of at least 8 characters." }, 400);
 
   try {
     const { id } = await context.params;
     const { db } = runtime();
     await ensureSafetyReportsTable(db);
     await ensureDirectoryOverridesTable(db);
-    const report = await db.prepare("SELECT target_type AS targetType, target_id AS targetId FROM user_reports WHERE id = ? AND status IN ('pending', 'reviewing', 'escalated')")
-      .bind(id).first<{ targetType: string; targetId: string }>();
+    const report = await db.prepare("SELECT target_type AS targetType, target_id AS targetId, reporter_id AS reporterId FROM user_reports WHERE id = ? AND status IN ('pending', 'reviewing', 'escalated')")
+      .bind(id).first<{ targetType: string; targetId: string; reporterId: string }>();
     if (!report) return json({ error: "This report is no longer open." }, 404);
+    if (!mayReviewRecord(reviewer.userId, report.reporterId)) return json({ error: "A different reviewer must handle your own report." }, 403);
 
     if (action === "update-listing" || action === "unlist-listing") {
       if (report.targetType !== "directory") return json({ error: "This action is only for directory reports." }, 400);
@@ -69,11 +73,13 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
       if (report.targetType === "community") await ensureCommunityTable(db);
       if (report.targetType === "cat-sos") await ensureCatAlertsTable(db);
       const table = report.targetType === "adoption" ? "adoptions" : report.targetType === "community" ? "community_posts" : "cat_alerts";
-      const hidden = await db.prepare(`UPDATE ${table} SET status = 'hidden', reviewed_by = ? WHERE id = ? AND status IN ('approved', 'hidden')`)
-        .bind(reviewer.userId, report.targetId).run();
-      if (!hidden.meta.changes) return json({ error: "The reported post is no longer public." }, 409);
+      const owner = await db.prepare(`SELECT owner_id FROM ${table} WHERE id = ? AND status = 'approved'`).bind(report.targetId).first<{ owner_id: string }>();
+      if (!owner) return json({ error: "The reported post is no longer public." }, 409);
+      if (!mayReviewRecord(reviewer.userId, owner.owner_id)) return json({ error: "A different reviewer must handle your own post." }, 403);
+      const hidden = await transitionModeratedPost(db, report.targetType as "adoption" | "community" | "cat-sos", report.targetId, reviewer.userId, "approved", "hidden", note);
+      if (!hidden) return json({ error: "The reported post changed state. Refresh the queue." }, 409);
       await db.prepare(`UPDATE user_reports SET status = 'resolved', updated_at = ?, reviewer_id = ?, resolution_note = ? WHERE id = ?`)
-        .bind(Date.now(), reviewer.userId, note || "Post hidden while the moderation report is handled.", id).run();
+        .bind(Date.now(), reviewer.userId, note, id).run();
       return json({ ok: true, status: "resolved", targetHidden: true });
     }
 

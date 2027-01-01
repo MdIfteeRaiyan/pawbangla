@@ -74,18 +74,7 @@ export async function POST(request: Request) {
       VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)`)
       .bind(id, user.userId, targetType, targetId, listing?.name ?? (submittedLabel || targetType), reason, details, now, now).run();
     try { await queueReviewerNotice(db, "report", id, new URL(request.url).origin); } catch {}
-    let safetyHidden = false;
-    if (targetType === "cat-sos" && ["false_or_misleading", "inappropriate", "harassment_or_threat"].includes(reason)) {
-      const reports = await db.prepare(`SELECT COUNT(DISTINCT reporter_id) AS count FROM user_reports
-        WHERE target_type = 'cat-sos' AND target_id = ? AND reason IN ('false_or_misleading', 'inappropriate', 'harassment_or_threat')
-        AND created_at > ? AND status IN ('pending', 'reviewing', 'escalated')`)
-        .bind(targetId, now - 15 * 60 * 1000).first<{ count: number }>();
-      if ((reports?.count ?? 0) >= 3) {
-        const hidden = await db.prepare("UPDATE cat_alerts SET status = 'hidden' WHERE id = ? AND status = 'approved'").bind(targetId).run();
-        safetyHidden = Boolean(hidden.meta.changes);
-      }
-    }
-    return json({ id, status: "pending", ...(safetyHidden ? { publicItemHiddenForSafety: true } : {}) }, 201);
+    return json({ id, status: "pending" }, 201);
   } catch {
     return json({ error: "Could not save your report. Please try again." }, 503);
   }
