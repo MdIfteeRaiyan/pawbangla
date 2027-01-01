@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { SiteShell } from "./native/shell";
 
 export const metadata: Metadata = {
   title: "PawBangla — Care starts close to home",
@@ -7,7 +8,7 @@ export const metadata: Metadata = {
   icons: { icon: "/favicon.svg", shortcut: "/favicon.svg" },
   openGraph: {
     title: "PawBangla — Care starts close to home",
-    description: "Free pet rehoming, clinic and shop discovery, care information, community photos and immediate Pet SOS reports.",
+    description: "Free pet rehoming, clinic and shop discovery, care information, community photos and reviewed Pet SOS reports.",
     type: "website",
     locale: "en_BD",
   },
@@ -20,7 +21,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="antialiased">{children}</body>
+      <body><SiteShell>{children}</SiteShell></body>
     </html>
   );
 }
