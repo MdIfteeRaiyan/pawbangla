@@ -21,7 +21,10 @@ export async function GET() {
       return [{ ...record, ...safeOverride }];
     });
     return json({ listings, sourceReviewedDate: DIRECTORY_LAST_SOURCE_REVIEWED });
-  } catch {
+  } catch (error) {
+    // This query contains no user input. Keep the public response generic while
+    // retaining a useful server-side diagnostic for D1 binding/schema failures.
+    console.error("Directory D1 read failed:", error instanceof Error ? error.message : "unknown error");
     return json({ error: "Directory listings are temporarily unavailable." }, 503);
   }
 }

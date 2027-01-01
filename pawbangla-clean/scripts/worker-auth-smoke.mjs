@@ -14,7 +14,9 @@ for (const name of ['.dev.vars', '.env', '.env.local']) {
 const config = resolve(root, 'dist/server/wrangler.json');
 if (!existsSync(config)) throw Error('Build the synthetic Worker before running auth smoke');
 const builtConfig = JSON.parse(readFileSync(config, 'utf8'));
-if ((builtConfig.d1_databases ?? []).some(database => !/^00000000-0000-4000-8000-00000000000[01]$/.test(database.database_id))) throw Error('Worker smoke requires a synthetic D1 identifier');
+if (builtConfig.d1_databases?.length !== 1 || builtConfig.d1_databases[0].binding !== 'DB' ||
+    !/^00000000-0000-4000-8000-00000000000[01]$/.test(builtConfig.d1_databases[0].database_id))
+  throw Error('Worker smoke requires exactly one synthetic DB binding');
 const port = await new Promise((resolvePort, reject) => {
   const server = createServer();
   server.once('error', reject);
@@ -88,7 +90,7 @@ try {
   assert.equal(signOut.status, 204);
   assert.match(signOut.headers.get('set-cookie') ?? '', /__Host-pawbangla_session=;.*Max-Age=0/i);
   const directory = await request('/api/directory');
-  assert.equal(directory.status, 200);
+  if (directory.status !== 200) throw Error(`Directory returned ${directory.status}: ${(await directory.text()).slice(0, 160)}; Worker diagnostic: ${diagnostic.slice(-1200)}`);
   const directoryData = await directory.json();
   assert.ok(Array.isArray(directoryData.listings));
   assert.ok(directoryData.listings.length > 0);
