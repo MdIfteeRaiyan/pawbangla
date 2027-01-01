@@ -12,7 +12,7 @@ try {
   const journalTags = new Set(journal.entries.map(entry => entry.tag));
   const unjournaled = files.filter(file => !journalTags.has(file.slice(0, -4)));
   console.log(`migration_sql_applied=${files.length} tables=${tables.size} unjournaled=${unjournaled.length}`);
-  if (unjournaled.length) console.log(`Known Phase 2 schema drift: ${unjournaled.join(", ")}`);
+  if (unjournaled.length) throw Error(`Unjournaled migrations: ${unjournaled.join(", ")}`);
 } finally {
   db.close();
 }

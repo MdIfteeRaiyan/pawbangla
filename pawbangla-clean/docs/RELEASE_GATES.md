@@ -18,7 +18,7 @@ Status is **blocked** until every applicable gate has local, staging, and produc
 
 ## Baseline commands
 
-In a detached fresh worktree, `npx pnpm@10.34.11 install --frozen-lockfile`, `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run test`, `npm.cmd run test:migrations`, `npm.cmd run build`, and `npm.cmd run test:browser` passed. `npx node@22.16.0 scripts/run-framework.mjs build` also passed. The migration smoke applies the two SQL files in memory but reports one unjournaled migration and does **not** certify the full production schema. Browser smoke serves static public files only; the local Windows `workerd` binary did not start. The CI dependency audit remains a failing release gate pending compatible fixes.
+In a detached fresh worktree, `npx pnpm@10.34.11 install --frozen-lockfile`, `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run test`, `npm.cmd run build`, and `npm.cmd run test:browser` passed. `npx node@22.16.0 scripts/run-framework.mjs build` also passed. The migration smoke applies two SQL files in memory but finds one unjournaled migration; it now exits nonzero so CI reports the unresolved schema drift. Browser smoke serves static public files only; the local Windows `workerd` binary did not start. The CI dependency audit also remains a failing release gate pending compatible fixes.
 
 ## Phase quality record template
 
