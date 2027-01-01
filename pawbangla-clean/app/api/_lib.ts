@@ -10,6 +10,13 @@ export function json(data: unknown, status = 200) {
   });
 }
 
+/** Run fixed compatibility DDL as complete statements; D1 exec splits SQL by line. */
+export async function execSchema(db: D1Database, sql: string) {
+  for (const statement of sql.split(";").map(part => part.trim()).filter(Boolean)) {
+    await db.prepare(statement).run();
+  }
+}
+
 export function runtime() {
   if (!env.DB) throw new Error("Database is not configured");
   const supabaseUrl = env.PAWBANGLA_SUPABASE_URL?.replace(/\/$/, "");
@@ -66,7 +73,7 @@ export type MemberAccount = {
 
 export async function ensureMemberAccountsTable(db: D1Database) {
   if (!memberAccountsSchemaReady) {
-    memberAccountsSchemaReady = db.exec(`CREATE TABLE IF NOT EXISTS pawbangla_accounts (
+    memberAccountsSchemaReady = execSchema(db, `CREATE TABLE IF NOT EXISTS pawbangla_accounts (
       user_id TEXT PRIMARY KEY NOT NULL,
       email TEXT NOT NULL,
       display_name TEXT NOT NULL,
@@ -92,7 +99,7 @@ export async function getMemberAccount(db: D1Database, userId: string) {
 
 export async function ensurePostLikesTable(db: D1Database) {
   if (!postLikesSchemaReady) {
-    postLikesSchemaReady = db.exec(`CREATE TABLE IF NOT EXISTS post_likes (
+    postLikesSchemaReady = execSchema(db, `CREATE TABLE IF NOT EXISTS post_likes (
       target_type TEXT NOT NULL CHECK (target_type IN ('adoption', 'community')),
       target_id TEXT NOT NULL,
       user_id TEXT NOT NULL,
@@ -110,7 +117,7 @@ export async function ensurePostLikesTable(db: D1Database) {
 
 export async function ensureCommunityTable(db: D1Database) {
   if (!communitySchemaReady) {
-    communitySchemaReady = db.exec(`CREATE TABLE IF NOT EXISTS community_posts (
+    communitySchemaReady = execSchema(db, `CREATE TABLE IF NOT EXISTS community_posts (
     id TEXT PRIMARY KEY NOT NULL,
     owner_id TEXT NOT NULL,
     pet_name TEXT NOT NULL,
@@ -135,7 +142,7 @@ let catAlertsSchemaReady: Promise<void> | null = null;
 
 export async function ensureCatAlertsTable(db: D1Database) {
   if (!catAlertsSchemaReady) {
-    catAlertsSchemaReady = db.exec(`CREATE TABLE IF NOT EXISTS cat_alerts (
+    catAlertsSchemaReady = execSchema(db, `CREATE TABLE IF NOT EXISTS cat_alerts (
     id TEXT PRIMARY KEY NOT NULL,
     owner_id TEXT NOT NULL,
     report_type TEXT NOT NULL CHECK (report_type IN ('lost', 'found', 'injured')),
@@ -212,7 +219,7 @@ let safetyReportsSchemaReady: Promise<void> | null = null;
 
 export async function ensureSafetyReportsTable(db: D1Database) {
   if (!safetyReportsSchemaReady) {
-    safetyReportsSchemaReady = db.exec(`CREATE TABLE IF NOT EXISTS user_reports (
+    safetyReportsSchemaReady = execSchema(db, `CREATE TABLE IF NOT EXISTS user_reports (
       id TEXT PRIMARY KEY NOT NULL,
       reporter_id TEXT NOT NULL,
       target_type TEXT NOT NULL CHECK (target_type IN ('adoption', 'community', 'cat-sos', 'directory')),
@@ -241,7 +248,7 @@ let directoryOverridesSchemaReady: Promise<void> | null = null;
 
 export async function ensureDirectoryOverridesTable(db: D1Database) {
   if (!directoryOverridesSchemaReady) {
-    directoryOverridesSchemaReady = db.exec(`CREATE TABLE IF NOT EXISTS directory_listing_overrides (
+    directoryOverridesSchemaReady = execSchema(db, `CREATE TABLE IF NOT EXISTS directory_listing_overrides (
       listing_id TEXT PRIMARY KEY NOT NULL,
       phone TEXT NOT NULL DEFAULT '',
       phone_display TEXT NOT NULL DEFAULT '',
@@ -272,7 +279,7 @@ let identityChecksSchemaReady: Promise<void> | null = null;
 
 export async function ensureIdentityChecksTable(db: D1Database) {
   if (!identityChecksSchemaReady) {
-    identityChecksSchemaReady = db.exec(`CREATE TABLE IF NOT EXISTS identity_checks (
+    identityChecksSchemaReady = execSchema(db, `CREATE TABLE IF NOT EXISTS identity_checks (
       user_id TEXT PRIMARY KEY NOT NULL,
       full_name TEXT NOT NULL,
       email TEXT NOT NULL,

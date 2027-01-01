@@ -1,4 +1,5 @@
 import { env } from "cloudflare:workers";
+import { execSchema } from "./_lib";
 
 type NoticeRow = { id: string; recipient: string; event_type: string; item_id: string; attempts: number };
 
@@ -21,7 +22,7 @@ function reviewerEmails() {
 }
 
 export async function ensureReviewerNotificationTable(db: D1Database) {
-  await db.exec(`CREATE TABLE IF NOT EXISTS reviewer_notification_queue (
+  await execSchema(db, `CREATE TABLE IF NOT EXISTS reviewer_notification_queue (
     id TEXT PRIMARY KEY NOT NULL,
     event_type TEXT NOT NULL,
     item_id TEXT NOT NULL,
