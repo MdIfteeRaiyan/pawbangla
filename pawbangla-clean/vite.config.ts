@@ -4,7 +4,7 @@ import hostingConfig from "./.openai/hosting.json";
 import { readExecutionProfile } from "./scripts/execution-profile.mjs";
 import { sites } from "./build/sites-vite-plugin";
 import { connectorPreview } from "./build/connector-preview-plugin.mjs";
-import { validateBuildConfig } from "./build/validate-config.mjs";
+import { validateBuildConfig } from "./scripts/validate-config.mjs";
 
 const { d1 } = hostingConfig;
 const { databaseId, databaseName } = validateBuildConfig(process.env, Boolean(d1));

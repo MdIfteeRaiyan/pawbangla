@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { validateBuildConfig } from "../build/validate-config.mjs";
+import { validateBuildConfig } from "../scripts/validate-config.mjs";
 
 const root = new URL("../", import.meta.url);
 const read = path => readFileSync(new URL(path, root), "utf8");
