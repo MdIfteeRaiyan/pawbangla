@@ -148,7 +148,7 @@ body { font-family: Roboto, "Noto Sans Bengali", Arial, sans-serif; font-size: 1
 .hero-copy { font-size: clamp(16px, 1.4vw, 19px); line-height: 1.55; max-width: 530px; }
 .eyebrow { padding: 0; background: transparent; border-radius: 0; font-size: 12px; letter-spacing: .08em; }
 .hero .micro { max-width: 470px; line-height: 1.55; }
-.hero .visual { min-height: clamp(400px, 43vw, 580px); border-radius: 26px; background: #dfe8dd url('/demo-pets/hero-cat-dog.jpg') center / cover no-repeat; box-shadow: var(--shadow); }
+.hero .visual { min-height: clamp(400px, 43vw, 580px); border-radius: 26px; background: #dfe8dd url('/editorial/lamabazar-cat-photo.jpg') center / cover no-repeat; box-shadow: var(--shadow); }
 .hero .visual .pet-art, .hero .visual .pet-reel-video, .hero .visual .motion-toggle, .hero .visual .float-card, .hero .visual .float-badge { display: none !important; }
 .hero .visual::after { content: 'Animal photography is illustrative'; display: block; position: absolute; left: 16px; bottom: 16px; right: auto; top: auto; width: auto; height: auto; border-radius: 7px; padding: 7px 10px; opacity: 1; background: #103f36df; color: white; font: 500 11px/1.2 Roboto, sans-serif; }
 html[lang="bn"] .hero .visual::after { content: 'প্রাণীর ছবিটি শুধু উদাহরণ'; font-family: "Noto Sans Bengali", sans-serif; }

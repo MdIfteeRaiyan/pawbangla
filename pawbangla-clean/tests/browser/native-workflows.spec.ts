@@ -42,7 +42,7 @@ test("directory has distinct loading, error and filter results", async ({ page }
   await page.goto("/find-care");
   await expect(page.getByText("2 listings found")).toBeVisible();
   await page.getByRole("searchbox").fill("Test QA Vet");
-  await expect(page.getByText("1 listings found")).toBeVisible();
+  await expect(page.getByText("1 listing found")).toBeVisible();
   await expect(page.getByRole("link", { name: /Call 01312345678/ })).toHaveAttribute("href", "tel:+8801312345678");
   await page.getByRole("searchbox").fill("nothing");
   await expect(page.getByText("No listings match.", { exact: false })).toBeVisible();

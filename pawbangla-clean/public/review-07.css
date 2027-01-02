@@ -1,0 +1,22 @@
+@font-face{font-family:"DM Sans";src:url("/fonts/dm-sans-latin.woff2") format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Noto Sans Bengali";src:url("/fonts/noto-sans-bengali.woff2") format("woff2");font-weight:400 700;font-display:swap}
+:root{--forest:#123d34;--paper:#f6f4ed;--ink:#18392f;--muted:#51675c;--line:#d5ddd3;--coral:#b85837}
+body{font-family:"DM Sans","Noto Sans Bengali",sans-serif;background:var(--paper);color:var(--ink)}
+.wrap{width:min(1240px,calc(100% - 72px))}
+.top{background:var(--forest);padding:32px 0}
+.top h1{font-size:clamp(26px,3.4vw,43px);letter-spacing:-.05em}
+.top p{max-width:760px;font-size:14px}
+.main{padding:48px 0 110px}
+.notice,.policy-lead,.target-summary{border-radius:3px}
+.review-tabs{border-bottom:1px solid var(--line);gap:24px;margin:30px 0 25px}
+.review-tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;padding:12px 0;color:var(--muted);font-weight:650}
+.review-tabs button.active{border-color:var(--coral);background:none;color:var(--forest)}
+.item,.policy-card,.empty{border-radius:4px;box-shadow:none}
+.item{border-color:var(--line);gap:28px;padding:24px}
+.item img{border-radius:3px}
+.item h2{letter-spacing:-.03em}
+.button{border-radius:3px;font-weight:650;min-height:43px}
+.status{border-radius:3px}
+.checklist,.directory-editor input,.directory-editor select,.report-actions textarea{border-radius:3px}
+:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+@media(max-width:700px){.wrap{width:calc(100% - 36px)}.review-tabs{gap:16px}.review-tabs button{font-size:13px}.item{padding:17px}.actions,.report-actions{flex-wrap:wrap}}

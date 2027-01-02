@@ -1,0 +1,34 @@
+@font-face { font-family: "DM Sans"; src: url("/fonts/dm-sans-latin.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "Noto Sans Bengali"; src: url("/fonts/noto-sans-bengali.woff2") format("woff2"); font-weight: 400 700; font-display: swap; unicode-range: U+0951-0952,U+0964-0965,U+0980-09FE,U+200C-200D,U+25CC; }
+:root { --pb-cream: #f6f4ed; --pb-paper: #fcfbf7; --pb-green: #123d34; --pb-green-deep: #0c3029; --pb-ink: #18392f; --pb-muted: #51675c; --pb-line: #d5ddd3; --pb-orange: #b85837; --pb-width: 1240px; }
+body { background: var(--pb-cream); color: var(--pb-ink); font-family: "DM Sans", "Noto Sans Bengali", sans-serif; line-height: 1.6; }
+html[lang="bn"] body { font-family: "Noto Sans Bengali", "DM Sans", sans-serif; line-height: 1.7; }
+.shell-inner { width: min(var(--pb-width), calc(100% - 72px)); }
+.site-header { background: var(--pb-cream); border-bottom: 1px solid var(--pb-line); }
+.header-row { min-height: 78px; gap: clamp(18px, 3vw, 50px); }
+.wordmark { font-size: 1.56rem; letter-spacing: -.065em; font-weight: 700; }
+.wordmark span { color: var(--pb-green); }
+.wordmark i { color: var(--pb-orange); font-style: normal; }
+.main-nav { gap: clamp(18px, 2vw, 30px); }
+.main-nav a { font-size: .94rem; font-weight: 550; transition: color .18s ease; }
+.main-nav a:hover, .footer-links a:hover { color: var(--pb-orange); }
+.main-nav .nav-extra { display: none; }
+.header-actions { gap: 9px; }
+.language-switch, .menu-toggle { min-height: 42px; background: none; border-color: var(--pb-line); border-radius: 3px; padding: 7px 13px; font-weight: 600; }
+.account-link { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 8px 17px; color: white; background: var(--pb-green); border-radius: 3px; font-weight: 600; }
+.account-link:hover { background: var(--pb-green-deep); }
+.button { border-radius: 3px; }
+.button-primary { background: var(--pb-green); border-color: var(--pb-green); }
+.button-secondary { border-color: var(--pb-green); }
+.site-footer { padding: 50px 0 22px; background: var(--pb-green-deep); color: var(--pb-paper); }
+.footer-layout { display: grid; grid-template-columns: 1.1fr 1fr; gap: 50px; }
+.footer-wordmark { font-size: 1.5rem; font-weight: 700; letter-spacing: -.05em; text-decoration: none; }
+.footer-wordmark span { color: #e39474; }
+.footer-identity p { max-width: 310px; color: #d2e1d8; font-size: .96rem; }
+.footer-links { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.footer-links nav { display: flex; flex-direction: column; align-items: start; gap: 7px; }
+.footer-links a { text-decoration: none; font-size: .94rem; }
+.footer-bottom { display: flex; justify-content: space-between; gap: 20px; margin-top: 46px; padding-top: 15px; border-top: 1px solid #517168; color: #bdd1c6; font-size: .84rem; }
+@media (max-width: 1100px) { .main-nav .nav-extra { display: block; } .main-nav { top: 78px; padding: 24px 36px 30px; gap: 17px; } .main-nav a { font-size: 1.05rem; } }
+@media (max-width: 700px) { .shell-inner { width: min(100% - 36px, var(--pb-width)); } .header-row { min-height: 68px; } .wordmark { font-size: 1.32rem; } .menu-toggle, .language-switch, .account-link { min-height: 39px; padding: 5px 10px; font-size: .83rem; } .header-actions { gap: 5px; } .main-nav { top: 68px; padding-inline: 18px; } .footer-layout { display: block; } .footer-links { margin-top: 30px; } .footer-bottom { margin-top: 34px; } }
+@media (max-width: 390px) { .shell-inner { width: calc(100% - 28px); } .header-row { gap: 5px; } .wordmark { font-size: 1.17rem; } .menu-toggle, .language-switch, .account-link { font-size: .74rem; padding-inline: 7px; } }

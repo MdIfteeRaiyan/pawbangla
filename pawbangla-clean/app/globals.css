@@ -32,7 +32,7 @@ button { cursor: pointer; }
 .home-hero { display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; gap: 45px; min-height: 460px; }
 .home-hero h1 { max-width: 650px; font-size: clamp(2.6rem, 6vw, 5.1rem); line-height: 1.06; letter-spacing: -.055em; margin: 15px 0 22px; }
 .home-hero p:not(.eyebrow) { max-width: 550px; font-size: 1.13rem; color: #49645c; }
-.hero-photo { min-height: 420px; border-radius: 28px; background: #dce5d8 url('/demo-pets/hero-cat-dog.jpg') center / cover no-repeat; }
+.hero-photo { min-height: 420px; border-radius: 28px; background: #dce5d8 url('/editorial/lamabazar-cat-photo.jpg') center / cover no-repeat; }
 .eyebrow, .card-kicker { color: #a44c2f; font-size: .76rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
 .button-row, .card-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 25px; }
 .button { display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; padding: 11px 19px; text-decoration: none; border: 1px solid #19473c; font-weight: 650; }
@@ -70,7 +70,7 @@ button { cursor: pointer; }
 .native-form .check { display: flex; align-items: start; font-weight: 400; }
 .native-form .check input { min-height: 0; margin: 5px 9px 0 0; }
 .native-form .button { justify-self: start; }
-.feedback { padding: 21px; margin: 14px 0; border-radius: 14px; background: #edf2ed; border: 1px solid #d3ded3; }
+.feedback { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; padding: 21px; margin: 14px 0; border-radius: 14px; background: #edf2ed; border: 1px solid #d3ded3; }
 .feedback-error { background: #fff0eb; border-color: #eac4b5; }
 .feedback-success { background: #e5f1e7; }
 .text-button { padding: 3px 0; background: none; border: 0; text-decoration: underline; color: #8e3d2d; font-weight: 600; }
