@@ -23,7 +23,7 @@ The Phase 06 full-bleed field-notes hero (A) was rendered in the native Worker v
 | Mobile | Long portrait and text on the image | Text and action first, photograph second |
 | Functional clarity | Adoption and care actions visible | Adoption, care and rehoming have distinct visible paths |
 
-**Selected: B.** The new hero retains “A place to belong,” uses a local Dhaka cat portrait and a Bandarban dog photograph, and keeps photographer links under each image. The mission is now a short strip. Adoption, care, SOS and community have distinct layouts and direct actions. The homepage presents three demonstration profiles and the adoption route six, always separate from real results. Fictional names and ages never enter API data or listing totals. Errors remain errors, with retry controls. The directory selector sends the chosen division in the route query; its counts come from the public API.
+**Selected: B.** The new hero retains “A place to belong,” uses an owner-supplied cat photograph and a Bandarban dog photograph, and keeps the dog photographer link under that image. The mission is now a short strip. Adoption, care, SOS and community have distinct layouts and direct actions. The homepage presents three demonstration profiles and the adoption route six, always separate from real results. Fictional names and ages never enter API data or listing totals. Errors remain errors, with retry controls. The directory selector sends the chosen division in the route query; its counts come from the public API.
 
 ## Implemented system
 
@@ -33,7 +33,15 @@ The homepage flows from split hero to compact mission, API-backed adoption, dire
 
 ## Asset provenance
 
-The active homepage uses **no AI-generated images**. Every editorial image is a locally stored real photograph. The pictured animals are not adoption listings, and the page labels them accordingly.
+The active homepage uses **no AI-generated images**. Every editorial image is a locally stored real photograph. The pictured animals are not adoption listings, and the page labels them accordingly. Five photographs were supplied directly by the site owner in chat. They were redrawn into clean JPEGs with ordinary image processing to strip embedded metadata; all five published files were checked for EXIF and GPS markers. No generated content was used. The sunlit hero image was cropped to keep the cat prominent on mobile. The owner requested no visible attribution for these personal photographs.
+
+| Owner-supplied local file | Placement |
+| --- | --- |
+| `public/editorial/owner-cat-sunlit-hero.jpg` | Homepage hero; cropped from the supplied sunlit photograph |
+| `public/editorial/owner-cat-jersey.jpg` | Homepage community editorial pair |
+| `public/editorial/owner-cat-pair.jpg` | Homepage community editorial pair, original printed-photo frame retained |
+| `public/editorial/owner-cat-portrait.jpg` | About page |
+| `public/editorial/owner-cat-curious.jpg` | About page |
 
 | Local file | Photographer and source | License |
 | --- | --- | --- |

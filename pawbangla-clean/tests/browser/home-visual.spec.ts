@@ -81,3 +81,22 @@ test("reduced motion preserves actions", async ({ page }) => {
   await page.getByRole("link", { name: /Find local care/ }).click();
   await expect(page).toHaveURL(/\/find-care$/);
 });
+
+test("owner photographs load beside sourced real photography and mobile examples remain discoverable", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("**/api/adoptions", route => route.fulfill({ json: { listings: [], identityChecked: false } }));
+  await page.goto("/");
+  for (const path of ["owner-cat-sunlit-hero.jpg", "owner-cat-jersey.jpg", "owner-cat-pair.jpg"]) {
+    const photo = page.locator(`img[src="/editorial/${path}"]`);
+    await expect(photo).toHaveCount(1);
+    await expect.poll(() => photo.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  }
+  await expect(page.locator(".hp-hero-side-photo a")).toHaveAttribute("href", /unsplash\.com/);
+  await expect(page.getByText("Swipe sideways to see more examples")).toBeVisible();
+  const gallery = page.locator(".hp-adoption .demo-gallery-grid");
+  await gallery.focus();
+  await gallery.press("ArrowRight");
+  await expect.poll(() => gallery.evaluate(element => element.scrollLeft)).toBeGreaterThan(0);
+  await page.goto("/about");
+  await expect(page.locator(".about-photo-pair img")).toHaveCount(2);
+});
