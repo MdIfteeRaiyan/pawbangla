@@ -17,6 +17,9 @@ const localBindingConfig = {
   main: "./build/sites-worker.ts",
   compatibility_flags: ["nodejs_compat"],
   keep_vars: true,
+  // These native routes share names with legacy public/*.html files. Serve the
+  // Worker route first while keeping the explicit .html compatibility URLs.
+  assets: { run_worker_first: ["/login", "/account-setup", "/privacy", "/terms"] },
   d1_databases: d1
     ? [
         {
