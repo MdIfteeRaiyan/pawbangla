@@ -1,0 +1,70 @@
+import { expect, test } from "@playwright/test";
+import { mkdir } from "node:fs/promises";
+
+test("homepage actions reach real routes and directory division filter", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("A place to");
+  await page.getByRole("link", { name: /Meet the pets/ }).click();
+  await expect(page).toHaveURL(/\/adopt$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/$/);
+  await page.getByRole("link", { name: /View Pet SOS/ }).click();
+  await expect(page).toHaveURL(/\/help$/);
+  await page.goto("/");
+  await expect(page.getByText(/sourced listings/)).toBeVisible();
+  await page.getByRole("link", { name: /Chattogram/ }).click();
+  await expect(page).toHaveURL(/\/find-care\?division=Chattogram$/);
+  await expect(page.getByLabel("Division")).toHaveValue("Chattogram");
+});
+
+test("illustrative animals appear only for genuine empty results", async ({ page }) => {
+  await page.route("**/api/adoptions", route => route.fulfill({ json: { listings: [], identityChecked: false } }));
+  await page.goto("/");
+  await expect(page.getByText("These animals are not available for adoption.", { exact: false })).toBeVisible();
+  await expect(page.locator(".hp-demo-animal")).toHaveCount(2);
+  await page.route("**/api/adoptions", route => route.fulfill({ status: 503, json: { error: "Adoption listings are temporarily unavailable." } }));
+  await page.reload();
+  await expect(page.getByText("Adoption listings are temporarily unavailable.")).toBeVisible();
+  await expect(page.locator(".hp-demo-animal")).toHaveCount(0);
+});
+
+test("approved pets replace illustrative preview", async ({ page }) => {
+  await page.route("**/api/adoptions", route => route.fulfill({ json: { identityChecked: false, listings: [{ id: "synthetic-test-pet", petName: "TEST QA Pet", species: "Cat", area: "Chattogram", photoUrl: "/editorial/preview-cat.jpg", approvedAt: 1 }] } }));
+  await page.goto("/");
+  await expect(page.getByText("TEST QA Pet")).toBeVisible();
+  await expect(page.locator(".hp-demo-animal")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /TEST QA Pet/ })).toHaveAttribute("href", "/adopt/synthetic-test-pet");
+});
+
+test("homepage visual states fit desktop and mobile in both languages", async ({ page }) => {
+  test.setTimeout(120_000);
+  await mkdir("test-results/visual", { recursive: true });
+  const sizes = [
+    { name: "desktop", width: 1440, height: 900 },
+    { name: "laptop", width: 1280, height: 800 },
+    { name: "tablet", width: 768, height: 1024 },
+    { name: "mobile", width: 390, height: 844 },
+    { name: "narrow", width: 360, height: 780 },
+  ];
+  for (const language of ["en", "bn"] as const) {
+    await page.addInitScript(value => localStorage.setItem("pawbangla-language", value), language);
+    for (const size of sizes) {
+      await page.setViewportSize({ width: size.width, height: size.height });
+      await page.goto("/");
+      await expect(page.locator("html")).toHaveAttribute("lang", language);
+      await expect(page.locator(".hp-care-index-head")).toBeVisible();
+      await page.locator(".hp-community-photo img").scrollIntoViewIfNeeded();
+      await expect(page.locator(".hp-community-photo img")).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      await page.screenshot({ path: `test-results/visual/home-${size.name}-${language}.png`, fullPage: true });
+    }
+  }
+});
+
+test("reduced motion preserves actions", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: /Find local care/ })).toBeVisible();
+  await page.getByRole("link", { name: /Find local care/ }).click();
+  await expect(page).toHaveURL(/\/find-care$/);
+});

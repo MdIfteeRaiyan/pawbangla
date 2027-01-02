@@ -24,13 +24,14 @@ export async function generateMetadata({ params }: { params: Promise<{ space: st
   return page ? { title: page.title, description: page.description } : {};
 }
 
-export default async function SpacePage({ params }: { params: Promise<{ space: string }> }) {
+export default async function SpacePage({ params, searchParams }: { params: Promise<{ space: string }>; searchParams?: Promise<Record<string, string | string[] | undefined>> }) {
   const { space } = await params;
+  const query = await searchParams;
   if (!spaces[space]) notFound();
   switch (space) {
     case "adopt": return <AdoptionPage />;
     case "rehome": return <RehomePage />;
-    case "find-care": return <DirectoryPage />;
+    case "find-care": return <DirectoryPage initialDivision={typeof query?.division === "string" ? query.division : ""} />;
     case "help": return <SosPage />;
     case "report-cat": return <SosReportPage />;
     case "community": return <CommunityPage />;

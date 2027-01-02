@@ -19,11 +19,11 @@ function phoneLinks(entry: DirectoryEntry) {
 }
 function safeExternal(value: string) { try { const url = new URL(value); return url.protocol === "https:" ? url.href : null; } catch { return null; } }
 
-export function DirectoryPage() {
+export function DirectoryPage({ initialDivision = "" }: { initialDivision?: string }) {
   const { t } = useLanguage();
   const remote = useRemote<{ listings: DirectoryEntry[]; sourceReviewedDate: string }>("/api/directory");
   const [query, setQuery] = useState("");
-  const [division, setDivision] = useState("");
+  const [division, setDivision] = useState(initialDivision);
   const [category, setCategory] = useState("");
   const [visible, setVisible] = useState(12);
   const listings = useMemo(() => (remote.data?.listings ?? []).filter(item => (!division || item.division === division) && (!category || item.category === category) && `${item.name} ${item.description} ${item.division} ${item.coverage} ${item.serviceType}`.toLocaleLowerCase().includes(query.toLocaleLowerCase())), [remote.data, query, division, category]);
