@@ -14,4 +14,6 @@ The Windows Next preview at `http://localhost:5173` supplied rendered visual che
 
 The six new JPEG assets were measured at 1.07 MB combined versus 10.47 MB for the accessible source images. No before-build JavaScript bundle or field Core Web Vitals baseline was available; do not interpret image-byte savings as LCP or INP improvement. The gallery images lazy-load and reserve width and height. Existing homepage images and fonts retain their established loading policy. A production performance pass with field data remains pending.
 
+The [Linux Worker visual artifact](https://github.com/MdIfteeRaiyan/pawbangla/actions/runs/53294447065/artifacts/18464656802) contains the reproducible 390-pixel Chromium laboratory timing sample and route screenshots. Run 53294447065 passed the built Worker browser suite with disposable D1. These lab numbers are not field measurements, and the Windows development preview sample must not be compared directly with them.
+
 The remaining explicit `.html` pages are compatibility entry points, and the signed-in reviewer tool remains under its authorization gate. They were not replaced with an untested dashboard in this UX pass. Bengali legal wording still requires owner approval. No production data, settings or deployment were changed.
