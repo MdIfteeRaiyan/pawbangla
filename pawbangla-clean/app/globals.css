@@ -32,7 +32,7 @@ button { cursor: pointer; }
 .home-hero { display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; gap: 45px; min-height: 460px; }
 .home-hero h1 { max-width: 650px; font-size: clamp(2.6rem, 6vw, 5.1rem); line-height: 1.06; letter-spacing: -.055em; margin: 15px 0 22px; }
 .home-hero p:not(.eyebrow) { max-width: 550px; font-size: 1.13rem; color: #49645c; }
-.hero-photo { min-height: 420px; border-radius: 28px; background: #dce5d8 url('/demo-pets/hero-cat-dog.jpg') center / cover no-repeat; }
+.hero-photo { min-height: 420px; border-radius: 28px; background: #dce5d8 url('/editorial/lamabazar-cat-photo.jpg') center / cover no-repeat; }
 .eyebrow, .card-kicker { color: #a44c2f; font-size: .76rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
 .button-row, .card-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 25px; }
 .button { display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; padding: 11px 19px; text-decoration: none; border: 1px solid #19473c; font-weight: 650; }

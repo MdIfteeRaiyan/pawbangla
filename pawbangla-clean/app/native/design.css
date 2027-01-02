@@ -48,6 +48,7 @@ html[lang="bn"] .hp-hero h1 em { font-family: "Noto Sans Bengali", sans-serif; f
 .hp-hero-secondary { color: white; border-bottom: 1px solid rgba(255,255,255,.8); }
 .hp-hero-primary:hover, .hp-hero-secondary:hover, .hp-text-link:hover, .hp-light-link:hover { transform: translateY(-2px); }
 .hp-photo-note { position: absolute; bottom: 22px; right: 0; margin: 0; color: #f1f4ef; font-size: .75rem; }
+.hp-photo-note a { color: inherit; text-underline-offset: 3px; }
 .hp-intro { display: grid; grid-template-columns: .58fr 1.42fr; gap: 7vw; padding-block: 110px 120px; }
 .hp-intro > p { margin: 10px 0 0; color: var(--pb-orange); font-size: .9rem; font-weight: 700; }
 .hp-intro h2 { max-width: 740px; margin: 0; font-size: clamp(2.5rem, 4.6vw, 4.8rem); line-height: 1.13; letter-spacing: -.055em; font-weight: 600; }

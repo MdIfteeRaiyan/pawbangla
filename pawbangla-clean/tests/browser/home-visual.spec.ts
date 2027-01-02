@@ -29,7 +29,7 @@ test("illustrative animals appear only for genuine empty results", async ({ page
 });
 
 test("approved pets replace illustrative preview", async ({ page }) => {
-  await page.route("**/api/adoptions", route => route.fulfill({ json: { identityChecked: false, listings: [{ id: "synthetic-test-pet", petName: "TEST QA Pet", species: "Cat", area: "Chattogram", photoUrl: "/editorial/preview-cat.jpg", approvedAt: 1 }] } }));
+  await page.route("**/api/adoptions", route => route.fulfill({ json: { identityChecked: false, listings: [{ id: "synthetic-test-pet", petName: "TEST QA Pet", species: "Cat", area: "Chattogram", photoUrl: "/editorial/street-cat-photo.jpg", approvedAt: 1 }] } }));
   await page.goto("/");
   await expect(page.getByText("TEST QA Pet")).toBeVisible();
   await expect(page.locator(".hp-demo-animal")).toHaveCount(0);
@@ -56,6 +56,7 @@ test("homepage visual states fit desktop and mobile in both languages", async ({
       await page.locator(".hp-community-photo img").scrollIntoViewIfNeeded();
       await expect(page.locator(".hp-community-photo img")).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      await page.evaluate(() => scrollTo(0, 0));
       await page.screenshot({ path: `test-results/visual/home-${size.name}-${language}.png`, fullPage: true });
     }
   }

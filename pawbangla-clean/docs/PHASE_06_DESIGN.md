@@ -15,11 +15,20 @@ Two concepts were explored before implementation:
 
 Shared tokens in `app/native/design.css` use cream `#f6f4ed`, paper `#fcfbf7`, deep green `#0c3029`, ink `#18392f` and restrained orange `#b85837`. DM Sans serves Latin text; Noto Sans Bengali serves Bengali. Both fonts are self-hosted, with OFL notices in `public/fonts/`. Focus remains visible, touch controls have practical height, and motion is limited to subtle hover feedback with a reduced-motion override. The shared shell has four core destinations, language and account controls, a mobile menu, and a compact footer.
 
-The homepage composition is hero portrait → mission statement → API-backed adoption preview → division-based care directory entry → reviewed SOS guidance → community and care entry → trust close. Public data is fetched through existing APIs. Adoption demo cards are rendered only after a successful empty response; they are visually labelled illustrative, have no contact action or fake detail pages, and do not enter API results or statistics. An API error stays an error. Directory counts come from the actual public directory endpoint after D1 overrides are applied.
+The homepage flows from hero portrait to mission, API-backed adoption, directory, SOS guidance, community and trust. Public data comes from existing APIs. Example animal cards appear only after a successful empty adoption response. They use real photographs, clearly state that the animals are not available, have no contact action or fake detail pages, and never enter API results or statistics. An API error stays an error. Directory counts come from the public directory endpoint after D1 overrides are applied.
 
 ## Asset provenance
 
-`public/editorial/home-cat.jpg`, `preview-dog.jpg` and `preview-cat.jpg` were generated for this project with the built-in image generation tool from prompts describing calm documentary-style animal portraits in Bangladesh-inspired domestic settings. They are illustrative imagery, not photographs of actual adoptable animals or proof of a real location. JPEG copies at quality 84 are 229–263 KB each, down from roughly 2.4 MB PNG originals. The prompts are retained in the Phase 06 task conversation. The original output remains under Codex generated images. No external animal image is hotlinked. DM Sans and Noto Sans Bengali were downloaded from Google Fonts' official font CDN; their OFL notices are included.
+The active homepage uses **no AI-generated images**. Every editorial image is a locally stored real photograph. The pictured animals are not adoption listings, and the page labels them accordingly.
+
+| Local file | Photographer and source | License |
+| --- | --- | --- |
+| `public/editorial/lamabazar-cat-photo.jpg` | [Moheen Reeyad, Lamabazar, Chattogram](https://commons.wikimedia.org/wiki/File:Bangladeshi_Cat_from_Lamabazar_(01).jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Wikimedia thumbnail reduced to 1920 px; site display crops it. |
+| `public/editorial/dhaka-dog-photo.jpg` | [Simon Reza, Dhaka](https://unsplash.com/photos/brown-and-black-long-coated-dog-aTgMwfonmWY) | [Unsplash License](https://unsplash.com/license). Downloaded at 1800 px, quality 84. |
+| `public/editorial/street-cat-photo.jpg` | [Ahmet Yüksek](https://unsplash.com/photos/a-gray-cat-stands-and-looks-at-the-camera-eQhxtTSq1vk). No Bangladesh location is claimed. | [Unsplash License](https://unsplash.com/license). Downloaded at 1800 px, quality 84. |
+| `public/editorial/dhaka-community-dog-photo.jpg` | [mainul Islam, Dhaka](https://unsplash.com/photos/a-dog-sitting-next-to-a-tree-pyf1fL6p5gE) | [Unsplash License](https://unsplash.com/license). Downloaded at 1800 px, quality 84. |
+
+Earlier generated editorial files were removed from the active source after the owner's zero-AI-image direction. Those bytes remain in earlier Git commits on the development branch until a separately coordinated history cleanup is authorized. No external animal image is hotlinked. DM Sans and Noto Sans Bengali came from Google Fonts' official CDN; their OFL notices are included.
 
 ## Verification limits
 
