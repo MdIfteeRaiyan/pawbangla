@@ -5,6 +5,9 @@ import { DirectoryPage } from "../native/directory";
 import { SosPage, SosReportPage } from "../native/sos";
 import { CommunityPage, SharePage } from "../native/community";
 import { SimplePage } from "../native/simple";
+import { LoginPage } from "../native/login";
+import { AccountPage, AccountControlsPage } from "../native/account";
+import { LegalPage } from "../native/legal";
 
 const spaces: Record<string, { title: string; description: string }> = {
   adopt: { title: "Free pet adoption · PawBangla", description: "Browse approved, free pet rehoming posts in Bangladesh." },
@@ -17,11 +20,17 @@ const spaces: Record<string, { title: string; description: string }> = {
   "share-photo": { title: "Share a pet photo · PawBangla", description: "Submit a pet photo for review." },
   about: { title: "About PawBangla", description: "Learn about the PawBangla community project." },
   "verify-adopter": { title: "Identity checks · PawBangla", description: "Current status of private identity checks." },
+  login: { title: "Sign in · PawBangla", description: "Sign in to your PawBangla account." },
+  "account-setup": { title: "My account · PawBangla", description: "Manage your PawBangla profile and submissions." },
+  "account-controls": { title: "Account controls · PawBangla", description: "Review account data and deletion options." },
+  privacy: { title: "Privacy · PawBangla", description: "How PawBangla handles account and post data." },
+  terms: { title: "Terms and safety · PawBangla", description: "PawBangla community rules and safety terms." },
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ space: string }> }): Promise<Metadata> {
-  const page = spaces[(await params).space];
-  return page ? { title: page.title, description: page.description } : {};
+  const space = (await params).space;
+  const page = spaces[space];
+  return page ? { title: page.title, description: page.description, ...(new Set(["login", "account-setup", "account-controls"]).has(space) ? { robots: { index: false, follow: false } } : {}) } : {};
 }
 
 export default async function SpacePage({ params, searchParams }: { params: Promise<{ space: string }>; searchParams?: Promise<Record<string, string | string[] | undefined>> }) {
@@ -36,6 +45,11 @@ export default async function SpacePage({ params, searchParams }: { params: Prom
     case "report-cat": return <SosReportPage />;
     case "community": return <CommunityPage />;
     case "share-photo": return <SharePage />;
+    case "login": return <LoginPage returnTo={typeof query?.return_to === "string" ? query.return_to : undefined} reauth={query?.reauth === "1"} />;
+    case "account-setup": return <AccountPage />;
+    case "account-controls": return <AccountControlsPage />;
+    case "privacy": return <LegalPage kind="privacy" />;
+    case "terms": return <LegalPage kind="terms" />;
     default: return <SimplePage space={space} />;
   }
 }
