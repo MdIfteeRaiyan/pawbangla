@@ -25,6 +25,8 @@ pnpm run test:browser
 
 The automated browser suite uses local development only. It does not use a production account, database, bucket, or email provider. Production and staging secrets must never be copied into test configuration.
 
+For a **visual-only Windows preview** when the local Worker exits before HTTP readiness, run `npm run preview:local` from `pawbangla-clean/` and open `http://127.0.0.1:5173/`. This uses Next with an empty local Cloudflare binding. The homepage and static assets render, while D1-backed API routes correctly report that data is unavailable. Use Linux Worker CI for connected workflow testing. Stop the preview with Ctrl+C.
+
 ## Cloudflare configuration
 
 The only supported build/deploy commands in Workers Builds are run from `/pawbangla-clean/`: `pnpm run build` and `pnpm run deploy:cloudflare`. `deploy:cloudflare` keeps dashboard variables. No CI pull-request workflow deploys. The generated Worker binds D1 as `DB`; the build requires `PAWBANGLA_D1_DATABASE_ID` in CI/Workers Builds and rejects preview-header authentication. A local fake UUID is suitable only for compile tests; the actual production binding must use the owner's D1 resource.
