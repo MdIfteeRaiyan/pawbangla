@@ -43,6 +43,17 @@ The active homepage uses **no AI-generated images**. Every editorial image is a 
 | `public/editorial/owner-cat-portrait.jpg` | About page |
 | `public/editorial/owner-cat-curious.jpg` | About page |
 
+Phase 08 adds six more photographs supplied by the owner in chat on 2 January 2027. They were converted locally to quality-84 JPEGs at a maximum 1400-pixel edge using a clean bitmap; published copies have no EXIF or GPS markers. The six published files total 1,069,014 bytes compared with 10,470,665 bytes for the accessible chat images (an 89.8% byte reduction). This measures the assets, not page speed. The phone screenshot with black bars and two tabby photos of uncertain provenance were excluded; no AI image was introduced.
+
+| Owner-supplied local file | Placement |
+| --- | --- |
+| `public/editorial/owner-cat-cushion.jpg` | Community example gallery and adoption demonstration profile |
+| `public/editorial/owner-cats-resting.jpg` | Community example gallery |
+| `public/editorial/owner-cats-together.jpg` | Community example gallery |
+| `public/editorial/owner-cats-chair.jpg` | Community example gallery |
+| `public/editorial/owner-kitten-standing.jpg` | Community example gallery and adoption demonstration profile |
+| `public/editorial/owner-kitten-window.jpg` | Community example gallery and adoption demonstration profile |
+
 | Local file | Photographer and source | License |
 | --- | --- | --- |
 | `public/editorial/lamabazar-cat-photo.jpg` | [Moheen Reeyad, Lamabazar, Chattogram](https://commons.wikimedia.org/wiki/File:Bangladeshi_Cat_from_Lamabazar_(01).jpg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Wikimedia thumbnail reduced to 1920 px; site display crops it. |

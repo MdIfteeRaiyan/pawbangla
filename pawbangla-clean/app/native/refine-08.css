@@ -1,0 +1,28 @@
+/* Phase 08: concise feedback, explicit wayfinding, and editorial photo rhythm. */
+.main-nav a[aria-current="page"] { color: var(--pb-green-deep); text-decoration-color: var(--pb-orange); text-decoration-thickness: 2px; }
+.menu-toggle, .language-switch, .account-link { min-height: 44px; }
+.footer-layout { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(38px, 7vw, 100px); }
+.footer-identity p { margin: 8px 0 13px; }
+.footer-about { color: var(--pb-paper); font-weight: 650; text-underline-offset: 5px; }
+.footer-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.footer-bottom { margin-top: 28px; }
+.hp-adoption .hp-live-label { margin-bottom: 6px; }
+.inline-empty { max-width: 720px; margin: 12px 0 28px; color: var(--pb-muted); font-size: .94rem; }
+.hp-adoption .inline-empty + .demo-gallery { margin-top: 27px; }
+.community-page .page-intro { margin-bottom: 35px; }
+.community-page .result-count { margin-top: 8px; }
+.community-examples { margin-top: clamp(55px, 7vw, 90px); border-top: 1px solid var(--pb-line); padding-top: 35px; }
+.community-examples-heading { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: end; margin-bottom: 24px; }
+.community-examples-heading h2 { margin: 0; font-size: clamp(2rem, 3.6vw, 3.5rem); line-height: 1.15; letter-spacing: -.05em; font-weight: 600; }
+.community-examples-heading p { max-width: 520px; margin: 0; color: var(--pb-muted); }
+.community-examples-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
+.community-examples-grid figure { margin: 0; overflow: hidden; background: #e5e8df; }
+.community-examples-grid img { display: block; width: 100%; height: 330px; object-fit: cover; transition: transform .2s ease; }
+.community-examples-grid figure:hover img { transform: scale(1.015); }
+.community-examples-grid figure:nth-child(1) img { object-position: center 55%; }
+.community-examples-grid figure:nth-child(2) img { object-position: center 45%; }
+.community-examples-grid figure:nth-child(4) img { object-position: center 50%; }
+@media (max-width: 1100px) { .main-nav { max-height: calc(100dvh - 78px); overflow-y: auto; } }
+@media (max-width: 760px) { .footer-layout, .community-examples-heading { display: block; } .community-examples-heading p { margin-top: 12px; } .community-examples-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .community-examples-grid img { height: clamp(190px, 50vw, 300px); } .footer-links { margin-top: 23px; } }
+@media (max-width: 390px) { .footer-links { gap: 16px; } .community-examples-grid img { height: 205px; } }
+@media (prefers-reduced-motion: reduce) { .community-examples-grid img { transition: none; } .community-examples-grid figure:hover img { transform: none; } }

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { mkdir } from "node:fs/promises";
 
 test("native navigation, refresh and language survive route changes", async ({ page }) => {
   await page.route("**/api/me", route => route.fulfill({ json: { authenticated: false, email: null, deletionStatus: null } }));
@@ -31,6 +32,39 @@ test("mobile navigation exposes essential routes without horizontal overflow", a
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   expect(overflow).toBe(false);
+});
+
+test("Home and logo return from public routes with active navigation in both languages", async ({ page }) => {
+  await page.route("**/api/me", route => route.fulfill({ json: { authenticated: false } }));
+  await page.route("**/api/adoptions", route => route.fulfill({ json: { listings: [], identityChecked: false } }));
+  await page.goto("/adopt");
+  const nav = page.locator("#main-nav");
+  await expect(nav.getByRole("link", { name: "Adopt" })).toHaveAttribute("aria-current", "page");
+  await nav.getByRole("link", { name: "Home" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(nav.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
+  await page.goto("/community");
+  await page.getByRole("link", { name: "PawBangla home" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator("footer").getByRole("link", { name: "About PawBangla" })).toHaveCount(1);
+  for (const href of ["/", "/adopt", "/rehome", "/find-care", "/help", "/community", "/care", "/privacy", "/terms", "/account-controls"]) {
+    await expect(page.locator(`footer a[href="${href}"]`)).toHaveCount(1);
+  }
+  await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
+  await page.getByRole("button", { name: "Switch to Bengali" }).click();
+  await expect(nav.getByRole("link", { name: "হোম" })).toHaveAttribute("aria-current", "page");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/help");
+  await page.getByRole("button", { name: "মেনু" }).click();
+  await mkdir("test-results/visual", { recursive: true });
+  await page.screenshot({ path: "test-results/visual/mobile-menu-bn.png" });
+  await nav.getByRole("link", { name: "হোম" }).focus();
+  await nav.press("Escape");
+  await expect(page.getByRole("button", { name: "মেনু" })).toBeFocused();
+  await page.getByRole("button", { name: "মেনু" }).click();
+  await nav.getByRole("link", { name: "হোম" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "bn");
 });
 
 test("directory has distinct loading, error and filter results", async ({ page }) => {

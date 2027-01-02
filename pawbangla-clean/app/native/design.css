@@ -1,6 +1,6 @@
 @font-face { font-family: "DM Sans"; src: url("/fonts/dm-sans-latin.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
 @font-face { font-family: "Noto Sans Bengali"; src: url("/fonts/noto-sans-bengali.woff2") format("woff2"); font-weight: 400 700; font-display: swap; unicode-range: U+0951-0952,U+0964-0965,U+0980-09FE,U+200C-200D,U+25CC; }
-:root { --pb-cream: #f6f4ed; --pb-paper: #fcfbf7; --pb-green: #123d34; --pb-green-deep: #0c3029; --pb-ink: #18392f; --pb-muted: #51675c; --pb-line: #d5ddd3; --pb-orange: #b85837; --pb-width: 1240px; }
+:root { --pb-cream: #f6f4ed; --pb-paper: #fcfbf7; --pb-green: #123d34; --pb-green-deep: #0c3029; --pb-ink: #18392f; --pb-muted: #51675c; --pb-line: #d5ddd3; --pb-orange: #ab4c2f; --pb-width: 1240px; }
 body { background: var(--pb-cream); color: var(--pb-ink); font-family: "DM Sans", "Noto Sans Bengali", sans-serif; line-height: 1.6; }
 html[lang="bn"] body { font-family: "Noto Sans Bengali", "DM Sans", sans-serif; line-height: 1.7; }
 .shell-inner { width: min(var(--pb-width), calc(100% - 72px)); }
