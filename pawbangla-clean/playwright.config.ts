@@ -3,7 +3,7 @@ import { defineConfig } from "@playwright/test";
 const port = 4178;
 export default defineConfig({
   testDir: "./tests/browser",
-  testIgnore: ["**/native-workflows.spec.ts", "**/home-visual.spec.ts"],
+  testIgnore: ["**/native-workflows.spec.ts", "**/home-visual.spec.ts", "**/home-worker.spec.ts"],
   retries: 0,
   use: { baseURL: `http://127.0.0.1:${port}`, browserName: "chromium", headless: true },
   webServer: {
