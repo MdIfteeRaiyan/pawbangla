@@ -70,7 +70,7 @@ button { cursor: pointer; }
 .native-form .check { display: flex; align-items: start; font-weight: 400; }
 .native-form .check input { min-height: 0; margin: 5px 9px 0 0; }
 .native-form .button { justify-self: start; }
-.feedback { padding: 21px; margin: 14px 0; border-radius: 14px; background: #edf2ed; border: 1px solid #d3ded3; }
+.feedback { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; padding: 21px; margin: 14px 0; border-radius: 14px; background: #edf2ed; border: 1px solid #d3ded3; }
 .feedback-error { background: #fff0eb; border-color: #eac4b5; }
 .feedback-success { background: #e5f1e7; }
 .text-button { padding: 3px 0; background: none; border: 0; text-decoration: underline; color: #8e3d2d; font-weight: 600; }

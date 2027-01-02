@@ -8,6 +8,7 @@ import { Feedback } from "./feedback";
 import { useLanguage } from "./language";
 import type { AdoptionFeed } from "./types";
 import { ReportControl } from "./report";
+import { DemoGallery } from "./demo-gallery";
 
 export function AdoptionPage() {
   const { t } = useLanguage();
@@ -21,6 +22,7 @@ export function AdoptionPage() {
     {remote.state === "loading" && <Feedback kind="loading" message={t("Loading pets…", "পোষ্যদের তথ্য আসছে…")} />}
     {remote.state === "error" && <Feedback kind="error" message={remote.error} retry={remote.retry} />}
     {remote.state === "success" && <><p className="result-count" aria-live="polite">{listings.length} {t("pets found", "টি পোষ্য পাওয়া গেছে")}</p>{listings.length === 0 ? <Feedback kind="empty" message={remote.data?.listings.length ? t("No pets match these filters. Try a different search.", "এই খোঁজে কোনো পোষ্য নেই। অন্যভাবে খুঁজুন।") : t("No approved rehoming posts yet. You can check again later.", "এখনও অনুমোদিত কোনো পোস্ট নেই। পরে আবার দেখুন।")} /> : <div className="pet-grid">{listings.map(item => <article className="pet-card" key={item.id}><img src={item.photoUrl} alt={item.petName} loading="lazy" /><div><p className="card-kicker">{item.species} · {item.area}</p><h2>{item.petName}</h2><p>{item.age}</p><p>{item.details}</p><Link className="button button-secondary" href={`/adopt/${encodeURIComponent(item.id)}`}>{t("View details", "বিস্তারিত দেখুন")}</Link></div></article>)}</div>}</>}
+    <div id="demonstration-gallery"><DemoGallery /></div>
   </div>;
 }
 

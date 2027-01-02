@@ -2,7 +2,8 @@ import { expect, test } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
 
 test("homepage actions reach real routes and directory division filter", async ({ page }) => {
-  await page.goto("/");
+  await page.route("**/api/directory", route => route.fulfill({ json: { listings: [{ id: "synthetic-directory", division: "Chattogram", name: "TEST QA Care" }] } }));
+  await page.goto("/", { waitUntil: "networkidle" });
   await expect(page.getByRole("heading", { level: 1 })).toContainText("A place to");
   await page.getByRole("link", { name: /Meet the pets/ }).click();
   await expect(page).toHaveURL(/\/adopt$/);
@@ -11,33 +12,44 @@ test("homepage actions reach real routes and directory division filter", async (
   await page.getByRole("link", { name: /View Pet SOS/ }).click();
   await expect(page).toHaveURL(/\/help$/);
   await page.goto("/");
-  await expect(page.getByText(/sourced listings/)).toBeVisible();
-  await page.getByRole("link", { name: /Chattogram/ }).click();
+  await expect(page.getByText(/sourced listings/).first()).toBeVisible();
+  await page.locator(".hp-care-submit").click();
   await expect(page).toHaveURL(/\/find-care\?division=Chattogram$/);
   await expect(page.getByLabel("Division")).toHaveValue("Chattogram");
 });
 
-test("illustrative animals appear only for genuine empty results", async ({ page }) => {
+test("demonstration gallery stays separate from genuine empty and error results", async ({ page }) => {
   await page.route("**/api/adoptions", route => route.fulfill({ json: { listings: [], identityChecked: false } }));
   await page.goto("/");
-  await expect(page.getByText("These animals are not available for adoption.", { exact: false })).toBeVisible();
-  await expect(page.locator(".hp-demo-animal")).toHaveCount(2);
+  await expect(page.getByText("No approved pets are listed yet.", { exact: false })).toBeVisible();
+  await expect(page.locator(".hp-adoption .demo-gallery-item")).toHaveCount(3);
+  await expect(page.locator(".hp-adoption .demo-gallery-disclosure")).toContainText("not listed for adoption");
   await page.route("**/api/adoptions", route => route.fulfill({ status: 503, json: { error: "Adoption listings are temporarily unavailable." } }));
   await page.reload();
   await expect(page.getByText("Adoption listings are temporarily unavailable.")).toBeVisible();
-  await expect(page.locator(".hp-demo-animal")).toHaveCount(0);
+  await expect(page.locator(".hp-adoption .demo-gallery-item")).toHaveCount(3);
 });
 
-test("approved pets replace illustrative preview", async ({ page }) => {
+test("approved pets appear above the separate demonstration gallery", async ({ page }) => {
   await page.route("**/api/adoptions", route => route.fulfill({ json: { identityChecked: false, listings: [{ id: "synthetic-test-pet", petName: "TEST QA Pet", species: "Cat", area: "Chattogram", photoUrl: "/editorial/street-cat-photo.jpg", approvedAt: 1 }] } }));
   await page.goto("/");
   await expect(page.getByText("TEST QA Pet")).toBeVisible();
-  await expect(page.locator(".hp-demo-animal")).toHaveCount(0);
+  await expect(page.locator(".hp-adoption .demo-gallery-item")).toHaveCount(3);
   await expect(page.getByRole("link", { name: /TEST QA Pet/ })).toHaveAttribute("href", "/adopt/synthetic-test-pet");
+});
+
+test("adoption gallery contains six labelled example profiles even when the feed fails", async ({ page }) => {
+  await page.route("**/api/adoptions", route => route.fulfill({ status: 503, json: { error: "Adoption listings are temporarily unavailable." } }));
+  await page.goto("/adopt");
+  await expect(page.getByText("Adoption listings are temporarily unavailable.")).toBeVisible();
+  await expect(page.locator("#demonstration-gallery .demo-gallery-item")).toHaveCount(6);
+  await expect(page.locator("#demonstration-gallery .demo-gallery-tag")).toHaveCount(6);
+  await expect(page.locator("#demonstration-gallery .demo-gallery-disclosure")).toContainText("not listed for adoption");
 });
 
 test("homepage visual states fit desktop and mobile in both languages", async ({ page }) => {
   test.setTimeout(120_000);
+  await page.route("**/api/adoptions/approved-visual-fixture/image", route => route.fulfill({ path: "public/editorial/dhaka-ginger-cat-photo.jpg", contentType: "image/jpeg" }));
   await mkdir("test-results/visual", { recursive: true });
   const sizes = [
     { name: "desktop", width: 1440, height: 900 },

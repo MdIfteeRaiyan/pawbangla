@@ -50,6 +50,8 @@ jobs:
         run: pnpm run test:browser
       - name: Initialize isolated native browser D1
         run: pnpm exec wrangler d1 migrations apply DB --local --config dist/server/wrangler.json --persist-to .wrangler/native-tests
+      - name: Seed approved synthetic browser listing
+        run: node scripts/seed-native-browser.mjs
       - name: Native Worker browser smoke
         run: pnpm run test:browser:native
       - name: Keep visual verification screenshots

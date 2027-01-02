@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "./native/design.css";
+import "./native/home-06b.css";
 import { SiteShell } from "./native/shell";
 
 export const metadata: Metadata = {
