@@ -97,6 +97,7 @@ test("inner pages fit five widths in English and Bengali", async ({ page }) => {
     { name: "desktop", width: 1440, height: 900 },
     { name: "laptop", width: 1280, height: 800 },
     { name: "tablet", width: 768, height: 1024 },
+    { name: "large-mobile", width: 430, height: 932 },
     { name: "mobile", width: 390, height: 844 },
     { name: "narrow", width: 360, height: 780 },
   ];
