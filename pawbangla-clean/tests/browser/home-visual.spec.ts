@@ -65,8 +65,9 @@ test("homepage visual states fit desktop and mobile in both languages", async ({
       await page.goto("/");
       await expect(page.locator("html")).toHaveAttribute("lang", language);
       await expect(page.locator(".hp-care-index-head")).toBeVisible();
-      await page.locator(".hp-community-photo img").scrollIntoViewIfNeeded();
-      await expect(page.locator(".hp-community-photo img")).toBeVisible();
+      await page.locator(".hp-community-main").scrollIntoViewIfNeeded();
+      await expect(page.locator(".hp-community-main")).toBeVisible();
+      await expect(page.locator(".hp-community-second")).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       await page.evaluate(() => scrollTo(0, 0));
       await page.screenshot({ path: `test-results/visual/home-${size.name}-${language}.png`, fullPage: true });
